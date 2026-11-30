@@ -4,8 +4,7 @@ The `main` branch is protected, and all changes must be made through pull reques
 
 ## Prerequisites
 
-- Node `24.12.0`
-- PNPM `9.12.0`
+Node and pnpm versions are pinned in `package.json` (`engines`, `packageManager`).
 
 ## Send a Pull Request
 
@@ -34,21 +33,17 @@ If it is possible to separate them, it is better to have multiple PRs to review 
 - `pnpm lint:js` (if you touched JS/TS/Vue)
 - `pnpm lint:css` (if you touched styles)
 - `pnpm typecheck` (if you touched TS/Vue; `app/`, `server/` and `shared/` only, not `stories/`)
+- `pnpm test`
 
 There is no Git hook: linting, unit tests and the Docker build are enforced by CI.
 This repository (the starter) uses GitHub Actions (`.github/workflows`), while projects created from it use `.gitlab-ci.yml`.
 Run these checks locally before pushing if you want faster feedback.
 
-## Use ESLint
+## Code style
 
-We use ESLint for both linting and formatting.
+ESLint handles both linting and formatting (`eslint.config.mjs`), Stylelint the styles. `pnpm lint-fix` applies both. Disable Prettier in your editor for this project: it conflicts with the ESLint formatting.
 
-## No Prettier
-
-Since ESLint is already configured to format the code, there is no need to duplicate the functionality with Prettier.   
-To format the code, you can run `pnpm lint-fix` or referring the ESLint section for IDE Setup.
-
-If you have Prettier installed in your editor, we recommend you disable it when working on the project to avoid conflict.
+Frontend conventions are in `docs/`, listed in `AGENTS.md`.
 
 ## Package Manager
 
