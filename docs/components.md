@@ -20,34 +20,15 @@
 
 Signs of a missed reuse: a native `<button>` styled locally, a `NuxtLink` re-coding the `|| '/'` fallback, `Intl.DateTimeFormat` in a component, a hand-written carousel.
 
-## Naming and splitting
+## Naming
 
-- `app/components/` is flat: `V` prefix, PascalCase filename (`VCardList.vue`). Blocks follow `docs/architecture.md`.
-- One component per responsibility; DOM repeated in several places becomes a component.
-- A component growing past a few hundred lines splits into sub-components named by role (`VGallery` → `VGalleryCard`, `VGalleryTabs`).
-- The name says what the component does, not where it sits (`VMainMenu`, not `VHeader`).
-
-## Writing
-
-- `<script setup lang="ts">`, typed `defineProps` / `defineEmits`, `defineModel` for `v-model`.
-- Let TypeScript infer (`ref(0)`, `computed`, return values). Annotate the contracts only: props, emits, public signatures, empty refs (`ref<HTMLElement | null>(null)`). `import type` for type-only imports.
-- A base component meant to be extended exports its props (`vButtonProps`) so a derived component reuses them.
-- Derived values live in `computed`; a complex class binding too:
-
-```ts
-const rootClasses = computed(() => [
-    $style.root,
-    props.disabled && $style['root--disabled'],
-    props.size && $style[`root--size-${props.size}`],
-])
-```
-
-- Heavy components load lazily (`<LazyVModal>`), heavy libraries through a dynamic `import()`.
-- Styles: `docs/styles.md`.
+- `app/components/` is flat: `V` prefix, PascalCase filename (`VCardList.vue`), no folder per atomic level.
+- A sub-component is named after its parent and its role (`VGallery` → `VGalleryCard`, `VGalleryTabs`).
+- Blocks follow `docs/architecture.md`.
 
 ## Minimal DOM
 
-Every element has a semantic or layout reason to exist. Use the most specific HTML element, `<div>` / `<span>` when none fits, `<template>` to group a condition or loop without a node. Two or three nesting levels cover most components.
+Every element has a semantic or layout reason to exist; a wrapper added only to hold a class is a sign to drop it. `<template>` groups a condition or loop without a node.
 
 ```html
 <!-- Before -->

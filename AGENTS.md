@@ -28,7 +28,7 @@ A task is done when `pnpm lint`, `pnpm typecheck` and `pnpm test` pass. CI runs 
 
 ## Translations
 
-`pnpm xilo` regenerates `i18n/locales/nuxt.*.json` from Xilofone and overwrites them. To add or change a key, edit every `nuxt.*.json`, then tell the developer to report the same key in Xilofone, or the next `pnpm xilo` erases it.
+`i18n/locales/nuxt.*.json` are generated from Xilofone: never edit them by hand. Add or change a key in Xilofone, through its interface or an agent skill, then run `pnpm xilo` to regenerate them.
 
 ## Read when the task touches
 
@@ -36,6 +36,6 @@ A task is done when `pnpm lint`, `pnpm typecheck` and `pnpm test` pass. CI runs 
 - Creating, splitting or naming a component → `docs/components.md`
 - Styles: CSS Modules, SCSS, breakpoints, units → `docs/styles.md`
 - Images, SVG, icons, fonts → `docs/assets.md`
-- Interactive elements, forms, focus, motion → `docs/accessibility.md`
+- Accessibility: which source settles a rule, focus styles → `docs/accessibility.md`
 - Tables in Roadiz Markdown fields → `docs/markdown-tables.md`
 - Commits and pull requests → `CONTRIBUTING.md`

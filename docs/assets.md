@@ -23,10 +23,10 @@ import Logo from '~/assets/images/logo.svg?component'
 
 ## Images
 
-- Roadiz documents render through `VRoadizImage` / `VRoadizMedia`, other images through `VImg` (`@nuxt/image`, Intervention Request provider).
+- `VRoadizImage` / `VRoadizMedia` render a Roadiz document; `VImg` wraps `@nuxt/image` with the Intervention Request provider.
 - `sizes` uses the named breakpoints and tells the browser the rendered width at each one: `sizes="xs:100vw md:50vw lg:600px"`. With `VPictureSource`, sources carrying a `media` condition come first.
 - `preload` (and its `fetchPriority: 'high'`) goes on the above-the-fold image only (LCP).
-- `alt` is always set: `alt=""` when the image is decorative (its meaning carried by nearby text), an explicit editorial alternative otherwise.
+- The alternative text of a meaningful image is chosen in the component, from the editorial context, rather than taken implicitly from whatever the DAM holds.
 
 ## Fonts
 
