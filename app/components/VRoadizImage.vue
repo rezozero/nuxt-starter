@@ -1,11 +1,15 @@
 <script lang="ts">
 import type { RoadizDocument } from '@roadiz/types'
 import type { PropType } from 'vue'
-import pick from 'lodash/pick'
+import { pick } from '~/utils/object/pick'
 import interventionRequestProps from '~/utils/image/intervention-request-props'
 import { LazyVCopyright, VImg, VPicture } from '#components'
 import { vImgProps } from '~/components/VImg.vue'
 import { vPictureProps } from '~/components/VPicture.vue'
+
+// Formats usually transparent: the average color placeholder would show behind the image.
+// WebP and AVIF can be transparent too, but they are mostly opaque photos: they keep the placeholder.
+const NO_PLACEHOLDER_MIME_TYPES = ['image/png', 'image/svg+xml', 'image/gif']
 
 export const vRoadizImageProps = {
     ...vPictureProps,
@@ -50,10 +54,11 @@ export default defineComponent({
                             !props.crop
                             && document.value?.imageWidth
                             && document.value?.imageHeight
-                            && hotspot.areaStartX
-                            && hotspot.areaEndX
-                            && hotspot.areaStartY
-                            && hotspot.areaEndY
+                            // An area may start at 0 (left / top edge), so check the type, not the value.
+                            && typeof hotspot.areaStartX === 'number'
+                            && typeof hotspot.areaEndX === 'number'
+                            && typeof hotspot.areaStartY === 'number'
+                            && typeof hotspot.areaEndY === 'number'
                         ) {
                             const x = hotspot.areaEndX - hotspot.areaStartX
                             const y = hotspot.areaEndY - hotspot.areaStartY
@@ -81,6 +86,13 @@ export default defineComponent({
                 (typeof props.copyright === 'string' && props.copyright)
                 || (props.copyright === true && document.value?.copyright),
         )
+        const placeholder = computed(() => {
+            const mimeType = document.value?.mimeType
+
+            if (mimeType && NO_PLACEHOLDER_MIME_TYPES.includes(mimeType)) return undefined
+
+            return document.value?.imageAverageColor
+        })
         const $img = useImage()
         const imageComponentProps = computed(() => {
             const baseProps = {
@@ -88,8 +100,10 @@ export default defineComponent({
                 src: document.value?.thumbnail?.relativePath || document.value?.relativePath,
                 width: width.value,
                 height: height.value,
-                alt: document.value?.alt || '', // Always set alt (empty string), empty alt is for decorative images
-                placeholder: document.value?.imageAverageColor,
+                // Always set an alt: an explicit one wins (`alt=""` included, which marks the image
+                // as decorative), then the document's, then the empty string.
+                alt: props.alt ?? document.value?.alt ?? '',
+                placeholder: placeholder.value,
                 provider: 'interventionRequest',
                 loading: props.loading ?? ('lazy' as const),
             }
@@ -113,12 +127,13 @@ export default defineComponent({
                 },
             }
         })
-        const imageComponent = h(
-            isPicture.value ? VPicture : VImg,
-            imageComponentProps.value as Record<string, unknown>, slots.default,
-        )
-
         return () => {
+            // Created on each render so the child follows the props (document, sizes, crop…).
+            const imageComponent = h(
+                isPicture.value ? VPicture : VImg,
+                imageComponentProps.value as Record<string, unknown>, slots.default,
+            )
+
             if (copyright.value) {
                 // The copyright needs a wrapper element.
                 return h('figure', { class: [$style.root, $style['root--copyright']] }, [

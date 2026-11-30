@@ -28,8 +28,7 @@ siege.txt
 !.env.stories
 
 # IA agents
-.claude/settings.local.json
-.claude/worktrees
+.claude
 agents/screenshots
 
 # Nuxt stories
