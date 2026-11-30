@@ -7,6 +7,8 @@ RGAA compliance is required at delivery. When sources disagree: **RGAA > WCAG > 
 - [WAI-ARIA 1.2](https://www.w3.org/TR/wai-aria-1.2/)
 - [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/): non-normative, checked with a screen reader before relying on it
 
+This page covers what is specific to the starter; its examples are not exhaustive. For a common pattern (accordion, tabs, menu, dialog, combobox…), the [APG patterns](https://www.w3.org/WAI/ARIA/apg/patterns/) are the reference when in doubt, within the hierarchy above.
+
 ## What the starter provides
 
 - `.visually-hidden` (global, `_common.scss`) for text meant for screen readers only.
