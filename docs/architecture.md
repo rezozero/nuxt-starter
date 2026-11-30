@@ -34,12 +34,13 @@ GDPR compliance is required at delivery: a third-party resource reaches the brow
 - Embeds (video, audio, maps, social) render through `VEmbedConsent`, which holds them until their service is granted.
 - Fonts are self-hosted (see `docs/assets.md`).
 - A new third-party service is added to the CMP configuration and to the project's processing and subcontractor registers.
+- Known gap: `app/plugins/00.gtm.ts` loads Google Tag Manager without a consent check. Gate it through the CMP before enabling GTM on a project.
 
 ## Data placement
 
 - A page keeps only the data shared by several components.
 - Data used by one component is built in that component, from the entity (or `webResponse`) passed as a prop.
-- Business rules are pure functions in `app/utils/`, each covered by a Vitest test in `tests/`.
+- Business rules are pure functions in `app/utils/` (tests: `docs/components.md`).
 
 ## Maintenance build
 
