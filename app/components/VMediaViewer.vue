@@ -132,16 +132,16 @@ onBeforeUnmount(() => {
     flex-direction: column;
     padding: var(--gutter);
     border: none;
-    background-color: var(--color-surfaces-primary);
-    color: var(--color-content-primary);
+    background-color: var(--surface-light-primary);
+    color: var(--content-on_light-primary);
     inset: 0;
 
-    @include theme-variants($match: 'surfaces-' 'content-' 'lines-' 'links-' 'control-');
+    @include theme-variants($match: 'surface-' 'content-' 'line-' 'anchor-');
 
     &::after {
         position: absolute;
         z-index: -1;
-        background-color: var(--color-surfaces-primary);
+        background-color: var(--surface-light-primary);
         content: '';
         inset: 0;
     }

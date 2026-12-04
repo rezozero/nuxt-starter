@@ -53,12 +53,12 @@ const { themeClass } = useThemeProvider({ preferredTheme: 'light' })
 @use "assets/scss/mixins/theme" as *;
 
 .root {
-    @include theme-variants('alert' 'surfaces-primary' 'content-primary');
+    @include theme-variants('alert-' 'surface-light-primary' 'content-on_light-primary');
 
     position: relative;
     z-index: 101;
-    background-color: var(--v-roadiz-alert-background, var(--surfaces-primary));
-    color: var(--content-primary, currentColor);
+    background-color: var(--v-roadiz-alert-background, var(--surface-light-primary));
+    color: var(--content-on_light-primary, currentColor);
     grid-auto-flow: dense;
     padding-block: 28px;
 }
