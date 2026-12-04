@@ -58,6 +58,7 @@
     "form.user_cookie_consent.button_label": "Allow",
     "form.user_cookie_consent.message": "To continue, please allow required cookies.",
     "load_more": "Load more",
+    "load_more_retry": "Retry",
     "maintenance_page.body": "The site is under maintenance. Please come back later.",
     "maintenance_page.title": "Maintenance in progress",
     "open": "Open",

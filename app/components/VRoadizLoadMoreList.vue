@@ -16,7 +16,7 @@ const internalParams = computed(() => ({
     ...props.params,
 }))
 
-const { items: rawItems, hasMoreItems, isPending } = await useRoadizLoadMore<RawT>({
+const { items: rawItems, hasMoreItems, isPending, hasError, loadPage, page } = await useRoadizLoadMore<RawT>({
     url: props.url,
     element: list,
     params: internalParams,
@@ -64,6 +64,15 @@ defineSlots<{
                 :pending="isPending"
             />
         </template>
+        <button
+            v-else-if="hasError"
+            type="button"
+            class="text-button-xl"
+            :class="$style.retry"
+            @click="loadPage(page)"
+        >
+            {{ $t('load_more_retry') }}
+        </button>
         <slot
             v-else
             name="no-result"
@@ -78,6 +87,11 @@ defineSlots<{
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
+}
+
+.retry {
+    padding-block: px-to-rem(8);
+    font-weight: 600;
 }
 
 .item {
