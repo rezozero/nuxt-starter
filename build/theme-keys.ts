@@ -27,7 +27,7 @@ const SCANNED_EXTENSIONS = new Set(['.vue', '.scss', '.css', '.ts', '.js'])
 const PROPERTY_NAME = /(?<![\w&}-])--([\w-]+)/g
 // A `var()` whose name is built at compile time (`#{}`) or run time (`${}`)
 const DYNAMIC_VAR = /var\(\s*--([\w-]*)(?:#\{|\$\{)/g
-// A name built in a script: template literal (`--color-${key}`) or concatenation ('--color-' + key)
+// A name built in a script: template literal (`--button-${key}`) or concatenation ('--button-' + key)
 const DYNAMIC_NAME = /(?<![\w&}-])--([\w-]*)(?:\$\{|['"`]\s*\+)/g
 // A key of the themes map, not a nested map (`light: (`)
 const THEME_KEY = /^\s+([\w-]+):\s*[^\s(]/gm
@@ -49,7 +49,7 @@ function resolveMode<T extends boolean | string>(option: PerMode<T> | undefined,
  * The module scans the sources for `--key` references and provides the `theme-key-used($key)` Sass function
  * the mixin filters with (see `mixins/_theme.scss`). In dev, the scan is computed again when a source changes.
  *
- * A name built dynamically (`var(--color-#{$name})`, `--color-${name}`, `'--color-' + name`) cannot be scanned,
+ * A name built dynamically (`var(--button-#{$name})`, `--button-${name}`, `'--button-' + name`) cannot be scanned,
  * and keeping every key starting with its static part would quietly cancel the pruning. Its keys are dropped, and
  * `dynamicNames` sets how it is reported: write the names out (which keeps them greppable) or list them in `safelist`.
  *

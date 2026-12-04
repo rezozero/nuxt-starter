@@ -15,7 +15,7 @@
 }
 
 // Whether a theme key starts with one of the match prefixes.
-// A prefix, not a substring: 'color-content-' must not pull in `color-button-content-hover`.
+// A prefix, not a substring: 'content-' must not pull in `anchor-on_light-content`.
 // Each key is emitted once, even when it matches several prefixes.
 @function theme-key-matches($key, $match) {
     @each $prefix in $match {
