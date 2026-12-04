@@ -1,4 +1,5 @@
 import type { HydraCollection, JsonLdObject, RoadizNodesSources, RoadizRequestParams } from '@roadiz/types'
+import * as Sentry from '@sentry/nuxt'
 import { isNavigationFailure, NavigationFailureType } from 'vue-router'
 import type { Ref, ShallowRef } from 'vue'
 import { hash } from 'ohash'
@@ -21,7 +22,8 @@ export async function useRoadizLoadMore<
 >(options: UseLoadMoreOptions<ParamsT>) {
     type PageData = HydraCollection<ItemT>
     const itemsPerPage = computed(() => toValue(options.params)?.itemsPerPage || ITEMS_PER_PAGE)
-    const pages = ref<ShallowRef<PageData | null>[]>([])
+    // Empty slots are the pages not loaded yet (e.g. the pages before the current one, from the `page` query)
+    const pages = ref<(ShallowRef<PageData | null> | undefined)[]>([])
     const lastPageIndex = computed(() => Math.max(pages.value.length - 1, 0))
     const lastPage = computed(() => pages.value[lastPageIndex.value]?.value)
 
@@ -162,12 +164,35 @@ export async function useRoadizLoadMore<
         else {
             const { data } = useNuxtData<PageData>(key)
 
-            pageData.value
-                = data.value
-                    || (await roadizFetch<PageData>(options.url, {
-                        params,
-                    }))
+            try {
+                pageData.value
+                    = data.value
+                        || (await roadizFetch<PageData>(options.url, {
+                            params,
+                        }))
+            }
+            catch (error) {
+                // Without this, the page would stay pending forever (spinner, disabled "load more").
+                removePage(pageIndex, pageData)
+
+                Sentry.captureException(error)
+            }
         }
+    }
+
+    // Removes a page that failed to load, so it can be requested again (scroll or "load more").
+    function removePage(pageIndex: number, pageData: ShallowRef<PageData | null>) {
+        // The list has been reset in the meantime (e.g. new params): the page does not belong to it anymore.
+        if (pages.value[pageIndex - 1] !== pageData) return
+
+        const newPages = pages.value.slice()
+
+        newPages[pageIndex - 1] = undefined
+
+        // Trailing empty slots would be rendered as placeholders, with nothing to load them.
+        while (newPages.length && !newPages[newPages.length - 1]) newPages.pop()
+
+        pages.value = newPages
     }
 
     let scrollDirection = 1
