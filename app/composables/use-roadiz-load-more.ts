@@ -28,6 +28,8 @@ export async function useRoadizLoadMore<
     const lastPage = computed(() => pages.value[lastPageIndex.value]?.value)
 
     const isPending = computed(() => lastPage.value === null)
+    // True when a page failed to load (e.g. network down), until the next load starts.
+    const hasError = ref(false)
 
     // ITEMS
     const items = computed(() => {
@@ -128,6 +130,9 @@ export async function useRoadizLoadMore<
             itemsPerPage: itemsPerPage.value,
         }
         const key = hash(options.url + encodeUrlParams(params))
+
+        hasError.value = false
+
         const pageData = shallowRef<PageData | null>(null)
         const newPages = pages.value?.slice()
 
@@ -173,17 +178,20 @@ export async function useRoadizLoadMore<
             }
             catch (error) {
                 // Without this, the page would stay pending forever (spinner, disabled "load more").
-                removePage(pageIndex, pageData)
+                if (removePage(pageIndex, pageData)) {
+                    hasError.value = true
+                }
 
                 Sentry.captureException(error)
             }
         }
     }
 
-    // Removes a page that failed to load, so it can be requested again (scroll or "load more").
+    // Removes a page that failed to load, so it can be requested again (scroll, "load more" or retry).
+    // Returns false when the page does not belong to the list anymore.
     function removePage(pageIndex: number, pageData: ShallowRef<PageData | null>) {
         // The list has been reset in the meantime (e.g. new params): the page does not belong to it anymore.
-        if (pages.value[pageIndex - 1] !== pageData) return
+        if (pages.value[pageIndex - 1] !== pageData) return false
 
         const newPages = pages.value.slice()
 
@@ -193,6 +201,8 @@ export async function useRoadizLoadMore<
         while (newPages.length && !newPages[newPages.length - 1]) newPages.pop()
 
         pages.value = newPages
+
+        return true
     }
 
     let scrollDirection = 1
@@ -261,5 +271,5 @@ export async function useRoadizLoadMore<
         loadPage(page.value)
     }
 
-    return { items, page, hasMoreItems, loadPage, isPending, totalItems }
+    return { items, page, hasMoreItems, loadPage, isPending, hasError, totalItems }
 }
