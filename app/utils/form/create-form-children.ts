@@ -284,11 +284,16 @@ export default function createFormChildren(
                 }
                 props.modelValue = String(props.modelValue || '')
 
-                if (type === 'boolean' || type === 'checkbox') {
+                if (type === 'string') {
+                    props.type = 'text'
+                }
+                else if (type === 'boolean' || type === 'checkbox') {
                     props.type = 'checkbox'
                 }
                 else if (type === 'number') {
-                    props.type = 'string'
+                    props.type = 'number'
+                    // Without `any`, the default step of 1 rejects decimal values
+                    props.step = 'any'
                     props['onUpdate:modelValue'] = (value: string) =>
                         emit('update:modelValue', { ...parentModelValues, [key]: Number.parseFloat(value) })
                 }
