@@ -24,8 +24,6 @@ Signs of a missed reuse: a native `<button>` styled locally, a `NuxtLink` re-cod
 
 - `app/components/` is flat: `V` prefix, PascalCase filename (`VCarouselControls.vue`), no folder per atomic level.
 - A sub-component is named after its parent and its role (`VCarousel` → `VCarouselControls`, `VCarouselProgress`).
-- The name says what the component does, not where it sits: `VMainMenu` for the navigation, not `VHeader`.
-- A base component meant to be extended exports its props (`vButtonProps` in `VButton`), so a derived component spreads them instead of redeclaring them (`VRoadizLinkButton`).
 - Blocks follow `docs/architecture.md`.
 
 ## Minimal DOM
