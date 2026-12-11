@@ -4,7 +4,7 @@ The `main` branch is protected, and all changes must be made through pull reques
 
 ## Prerequisites
 
-Node and pnpm versions are pinned in `package.json` (`engines`, `packageManager`).
+See [Prerequisites in the README](README.md#prerequisites).
 
 ## Send a Pull Request
 
@@ -29,19 +29,15 @@ If it is possible to separate them, it is better to have multiple PRs to review 
 
 ## Checks expected in PRs
 
-- `pnpm lint` (`lint:js` + `lint:css`)
-- `pnpm typecheck` (`app/`, `server/` and `shared/`; `stories/` is not type-checked yet)
-- `pnpm test`
+The checks a pull request passes are listed in the *Done* section of [`AGENTS.md`](AGENTS.md#done). `pnpm typecheck` covers `app/`, `server/` and `shared/`; `stories/` is not type-checked yet.
 
-A pull request adds no warning.
-
-There is no Git hook: linting, unit tests and the Docker build are enforced by CI.
+There is no Git hook: linting, type checking, unit tests and the Docker build are enforced by CI.
 This repository (the starter) uses GitHub Actions (`.github/workflows`), while projects created from it use `.gitlab-ci.yml`.
 Run these checks locally before pushing if you want faster feedback.
 
 ## Code style
 
-ESLint handles both linting and formatting (`eslint.config.mjs`), Stylelint the styles. `pnpm lint-fix` applies both. Disable Prettier in your editor for this project: it conflicts with the ESLint formatting.
+Linting and formatting tools are listed in the *Sources of truth* section of [`AGENTS.md`](AGENTS.md#sources-of-truth). Disable Prettier in your editor for this project: it conflicts with the ESLint formatting.
 
 Frontend conventions are in `docs/`, listed in `AGENTS.md`.
 

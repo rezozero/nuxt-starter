@@ -84,6 +84,7 @@ Check the component's `<style>` block for the properties it exposes before overr
 ## Units and layout
 
 - Write `px`: `postcss-pxtorem` converts them to `rem`, so sizes follow the user's text size. Integer values only, `letter-spacing` included.
+- Uppercase `PX` is intentional: `postcss-pxtorem` skips it, so the value stays in pixels when it must not scale with the text size (hairline borders, fixed third-party widths such as the captcha). Keep it; do not lowercase it.
 - Widths and columns come from the grid (`--grid-width`, `--grid-columns`, `--gutter`, `grid` / `grid-container` mixins); fluid sizes from `fluid-clamp((md: 48px, xxl: 77px))`, `property-fluid`, `font-size-fluid`. Image `sizes` attributes keep their `vw`; CSS uses these helpers instead.
 - Spacing: `_spacings.scss`. Radius: `_radius.scss`. Component sizes: `sizes` mixin + `css-vars-map`.
 - **Style in CSS, not JS**: states are driven by classes, attributes and custom properties. A style computed from client-side measurements differs between the server and client renders and causes layout shift.

@@ -5,9 +5,10 @@ Nuxt starter for Roadiz-driven sites and platforms, with UI stories, i18n, optim
 ## Quick start
 
 1) Duplicate `.env.sample` into `.env` and fill the required values.
-2) Install dependencies:
+2) Export the private registry credentials (see [Private npm registry](#private-npm-registry)), then install dependencies:
 
 ```bash
+export EVENTS_API_NPM_REGISTRY_URL=... EVENTS_API_NPM_TOKEN=...
 pnpm install
 ```
 
