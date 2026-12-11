@@ -9,13 +9,15 @@
     "generate": "nuxi generate",
     "preview": "nuxi preview",
     "prepare": "nuxi prepare",
-    "postinstall": "nuxi prepare && husky",
+    "postinstall": "nuxi prepare",
     "generate:maintenance": "nuxt generate --maintenance",
     "lint": "pnpm lint:js && pnpm lint:css",
     "lint-fix": "pnpm lint:js --fix && pnpm lint:css --fix",
     "lint:js": "eslint .",
     "lint:css": "stylelint \"**/*.{vue,css,scss}\"",
+    "typecheck": "nuxi typecheck",
     "test": "vitest run",
+    "test:watch": "vitest",
     "xilo": "node ./node_modules/@rezo-zero/xilofone-fetch/dist/index.js"
   },
   "devDependencies": {
@@ -35,7 +37,6 @@
     "@types/node": "^24.13.2",
     "browserslist-to-esbuild": "^2.1.1",
     "eslint": "^10.5.0",
-    "husky": "^9.1.7",
     "include-media": "^2.0.0",
     "nuxt": "^4.4.8",
     "postcss-html": "^1.8.1",
@@ -48,7 +49,8 @@
     "stylelint-config-standard-vue": "^1.0.0",
     "typescript": "~6.0.3",
     "vite-svg-loader": "^5.1.1",
-    "vitest": "^5.0.1"
+    "vitest": "^5.0.1",
+    "vue-tsc": "^3.3.14"
   },
   "dependencies": {
     "@events-api/javascript-sdk": "^9.3.5",
@@ -56,6 +58,9 @@
     "@gtm-support/vue-gtm": "^3.2.0",
     "@popperjs/core": "^2.11.8",
     "@sentry/nuxt": "^10.58.0",
+    "@videojs/html": "10.3.0",
+    "@videojs/vimeo-video": "10.3.0",
+    "@videojs/youtube-video": "10.3.0",
     "@vue-a11y/skip-to": "^3.0.3",
     "@vuepic/vue-datepicker": "^14.0.0",
     "@vueuse/core": "^14.3.0",
@@ -66,7 +71,6 @@
     "marked": "^18.0.5",
     "nuxt-schema-org": "^6.2.1",
     "ohash": "^2.0.11",
-    "plyr": "^3.8.4",
     "swiper": "^12.2.0",
     "tiny-emitter": "^2.1.0",
     "ufo": "^1.6.4",

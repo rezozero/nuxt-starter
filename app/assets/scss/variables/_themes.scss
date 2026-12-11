@@ -6,12 +6,12 @@
 
 $themes: (
     light: (
-        color-content-primary: #000,
-        color-surfaces-primary: #fff,
+        content-on_light-primary: #000,
+        surface-light-primary: #fff,
     ),
     dark: (
-        color-content-primary: #fff,
-        color-surfaces-primary: #000,
+        content-on_light-primary: #fff,
+        surface-light-primary: #000,
     ),
 );
 $default-theme: light;

@@ -1,4 +1,5 @@
-import type { HydraCollection, RoadizNodesSources, RoadizRequestParams } from '@roadiz/types'
+import type { HydraCollection, JsonLdObject, RoadizNodesSources, RoadizRequestParams } from '@roadiz/types'
+import * as Sentry from '@sentry/nuxt'
 import { isNavigationFailure, NavigationFailureType } from 'vue-router'
 import type { Ref, ShallowRef } from 'vue'
 import { hash } from 'ohash'
@@ -16,16 +17,19 @@ const ITEMS_PER_PAGE = 12
 type CacheTagsContainer<T> = T & { cacheTags?: string }
 
 export async function useRoadizLoadMore<
-    ItemT extends RoadizNodesSources = RoadizNodesSources,
+    ItemT extends JsonLdObject = RoadizNodesSources,
     ParamsT extends RoadizRequestParams = RoadizRequestParams,
 >(options: UseLoadMoreOptions<ParamsT>) {
     type PageData = HydraCollection<ItemT>
     const itemsPerPage = computed(() => toValue(options.params)?.itemsPerPage || ITEMS_PER_PAGE)
-    const pages = ref<ShallowRef<PageData | null>[]>([])
+    // Empty slots are the pages not loaded yet (e.g. the pages before the current one, from the `page` query)
+    const pages = ref<(ShallowRef<PageData | null> | undefined)[]>([])
     const lastPageIndex = computed(() => Math.max(pages.value.length - 1, 0))
     const lastPage = computed(() => pages.value[lastPageIndex.value]?.value)
 
     const isPending = computed(() => lastPage.value === null)
+    // True when a page failed to load (e.g. network down), until the next load starts.
+    const hasError = ref(false)
 
     // ITEMS
     const items = computed(() => {
@@ -126,6 +130,9 @@ export async function useRoadizLoadMore<
             itemsPerPage: itemsPerPage.value,
         }
         const key = hash(options.url + encodeUrlParams(params))
+
+        hasError.value = false
+
         const pageData = shallowRef<PageData | null>(null)
         const newPages = pages.value?.slice()
 
@@ -162,12 +169,40 @@ export async function useRoadizLoadMore<
         else {
             const { data } = useNuxtData<PageData>(key)
 
-            pageData.value
-                = data.value
-                    || (await roadizFetch<PageData>(options.url, {
-                        params,
-                    }))
+            try {
+                pageData.value
+                    = data.value
+                        || (await roadizFetch<PageData>(options.url, {
+                            params,
+                        }))
+            }
+            catch (error) {
+                // Without this, the page would stay pending forever (spinner, disabled "load more").
+                if (removePage(pageIndex, pageData)) {
+                    hasError.value = true
+                }
+
+                Sentry.captureException(error)
+            }
         }
+    }
+
+    // Removes a page that failed to load, so it can be requested again (scroll, "load more" or retry).
+    // Returns false when the page does not belong to the list anymore.
+    function removePage(pageIndex: number, pageData: ShallowRef<PageData | null>) {
+        // The list has been reset in the meantime (e.g. new params): the page does not belong to it anymore.
+        if (pages.value[pageIndex - 1] !== pageData) return false
+
+        const newPages = pages.value.slice()
+
+        newPages[pageIndex - 1] = undefined
+
+        // Trailing empty slots would be rendered as placeholders, with nothing to load them.
+        while (newPages.length && !newPages[newPages.length - 1]) newPages.pop()
+
+        pages.value = newPages
+
+        return true
     }
 
     let scrollDirection = 1
@@ -236,5 +271,5 @@ export async function useRoadizLoadMore<
         loadPage(page.value)
     }
 
-    return { items, page, hasMoreItems, loadPage, isPending, totalItems }
+    return { items, page, hasMoreItems, loadPage, isPending, hasError, totalItems }
 }
