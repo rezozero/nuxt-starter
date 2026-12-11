@@ -22,8 +22,10 @@ Signs of a missed reuse: a native `<button>` styled locally, a `NuxtLink` re-cod
 
 ## Naming
 
-- `app/components/` is flat: `V` prefix, PascalCase filename (`VCardList.vue`), no folder per atomic level.
+- `app/components/` is flat: `V` prefix, PascalCase filename (`VCarouselControls.vue`), no folder per atomic level.
 - A sub-component is named after its parent and its role (`VGallery` → `VGalleryCard`, `VGalleryTabs`).
+- The name says what the component does, not where it sits: `VMainMenu` for the navigation, not `VHeader`.
+- A base component meant to be extended exports its props (`vButtonProps` in `VButton`), so a derived component spreads them instead of redeclaring them (`VRoadizLinkButton`).
 - Blocks follow `docs/architecture.md`.
 
 ## Minimal DOM
@@ -40,5 +42,5 @@ Every element has a semantic or layout reason to exist; a wrapper added only to 
 
 ## Stories and tests
 
-- One story per reusable component: `stories/app/components/<Component>/<Variant>.stories.vue`, updated when the component API changes.
+- One story per reusable component: `stories/app/components/<Component>/<Variant>.stories.vue`, updated when the component API changes. API calls are served by Nitro routes of the stories layer (`stories/server/api/`).
 - A business rule in `app/utils/` gets a Vitest test in `tests/`; a fixed bug gets a regression test.

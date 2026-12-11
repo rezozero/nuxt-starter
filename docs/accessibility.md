@@ -17,4 +17,14 @@ This page covers what is specific to the starter; its examples are not exhaustiv
 
 ## Focus
 
-`_common.scss` sets a global `*:focus-visible` outline colored by the theme's `--color-content-primary`, so it follows the theme background. A component overrides it only where that outline is not visible enough on its own background.
+`_common.scss` sets a global `*:focus-visible` outline colored by the theme's `--content-on_light-primary` (falling back to `currentColor`), so it follows the theme. A component overrides it only where that outline is not visible enough on its own background.
+
+## Check before a pull request
+
+On desktop and mobile, at every breakpoint the change touches:
+
+- contrasts computed, not judged by eye;
+- focus visible on every background;
+- keyboard path through menus, anchors, tabs, carousels, modals and forms;
+- status messages announced;
+- zoom at 200 % and a 320 px wide viewport.

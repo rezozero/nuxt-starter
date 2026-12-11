@@ -46,12 +46,13 @@ Check the component's `<style>` block for the properties it exposes before overr
 ## Colors
 
 - Primitives in `variables/_colors.scss` (variables2css export from Figma), tokens through the `color()` function, themes in `variables/_themes.scss`.
+- A theme key reaches the CSS only if a source reads it by its full name (`var(--content-on_light-primary)`): the `theme-keys` module (`build/theme-keys.ts`) scans `app/` and drops the others. Write custom property names out in full; a key read only by CMS or API content goes in the module's `safelist` in `nuxt.config.ts`. A dynamically built name (`var(--button-#{$name})`) warns in dev and fails the build.
 - Components reference tokens, never hexadecimal values. Transparency: `rgba($color-x, 0.15)`.
 - A Sass value in a custom property is interpolated: `--v-button-background-color: #{$color-x};`.
 
 ## Typography
 
-- Scale mixins in `mixins/_typography.scss` (`text-h1`…), with matching global classes in `_typography.scss`. Sizes come from the Figma text styles.
+- Scale mixins in `mixins/_typography.scss` (`text-h1` to `text-h5`, `text-body`, `text-body-s`), with matching global classes in `_typography.scss`. Sizes come from the Figma text styles; per-breakpoint variants exist only when the project's Figma styles define them.
 - A component includes the mixin and adds only what is its own:
 
 ```scss
@@ -83,6 +84,6 @@ Check the component's `<style>` block for the properties it exposes before overr
 ## Units and layout
 
 - Write `px`: `postcss-pxtorem` converts them to `rem`, so sizes follow the user's text size. Integer values only, `letter-spacing` included.
-- Widths and columns come from the grid (`--grid-width`, `--grid-columns`, `grid` / `grid-container` mixins); fluid sizes from `fluid-clamp((md: 48px, xxl: 77px))`, `property-fluid`, `font-size-fluid`. Image `sizes` attributes keep their `vw`; CSS uses these helpers instead.
+- Widths and columns come from the grid (`--grid-width`, `--grid-columns`, `--gutter`, `grid` / `grid-container` mixins); fluid sizes from `fluid-clamp((md: 48px, xxl: 77px))`, `property-fluid`, `font-size-fluid`. Image `sizes` attributes keep their `vw`; CSS uses these helpers instead.
 - Spacing: `_spacings.scss`. Radius: `_radius.scss`. Component sizes: `sizes` mixin + `css-vars-map`.
 - **Style in CSS, not JS**: states are driven by classes, attributes and custom properties. A style computed from client-side measurements differs between the server and client renders and causes layout shift.

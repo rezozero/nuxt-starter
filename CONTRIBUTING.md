@@ -29,11 +29,11 @@ If it is possible to separate them, it is better to have multiple PRs to review 
 
 ## Checks expected in PRs
 
-- `pnpm lint`
-- `pnpm lint:js` (if you touched JS/TS/Vue)
-- `pnpm lint:css` (if you touched styles)
-- `pnpm typecheck` (if you touched TS/Vue; `app/`, `server/` and `shared/` only, not `stories/`)
+- `pnpm lint` (`lint:js` + `lint:css`)
+- `pnpm typecheck` (`app/`, `server/` and `shared/`; `stories/` is not type-checked yet)
 - `pnpm test`
+
+A pull request adds no warning.
 
 There is no Git hook: linting, unit tests and the Docker build are enforced by CI.
 This repository (the starter) uses GitHub Actions (`.github/workflows`), while projects created from it use `.gitlab-ci.yml`.

@@ -15,7 +15,7 @@ Read these files rather than relying on a copy:
 
 ## Done
 
-A task is done when `pnpm lint`, `pnpm typecheck` and `pnpm test` pass. CI runs the same three.
+A task is done when `pnpm lint`, `pnpm typecheck` and `pnpm test` pass with no new warning. CI runs the same three. Warnings inherited from the base branch are tolerated, and fixed first when the change touches them.
 
 ## Rules for every change
 
@@ -28,7 +28,10 @@ A task is done when `pnpm lint`, `pnpm typecheck` and `pnpm test` pass. CI runs 
 
 ## Translations
 
-`i18n/locales/nuxt.*.json` are generated from Xilofone: never edit them by hand. Add or change a key in Xilofone, through its interface or an agent skill, then run `pnpm xilo` to regenerate them.
+`i18n/locales/nuxt.*.json` are generated from Xilofone by `pnpm xilo`, which overwrites them.
+
+- A new or reworded key goes into every local catalogue and into Xilofone in the same change: with the project's `xilo-push` skill when it has one, otherwise through the Xilofone interface. A key missing from Xilofone is erased by the next pull.
+- `pnpm xilo` runs on the main development branch (`develop` in projects), in its own `chore(i18n): sync translations` commit, never on a feature branch.
 
 ## Read when the task touches
 
@@ -36,6 +39,6 @@ A task is done when `pnpm lint`, `pnpm typecheck` and `pnpm test` pass. CI runs 
 - Creating, splitting or naming a component → `docs/components.md`
 - Styles: CSS Modules, SCSS, breakpoints, units → `docs/styles.md`
 - Images, SVG, icons, fonts → `docs/assets.md`
-- Accessibility: which source settles a rule, focus styles → `docs/accessibility.md`
+- Accessibility: which source settles a rule, focus styles, checks before a pull request → `docs/accessibility.md`
 - Tables in Roadiz Markdown fields → `docs/markdown-tables.md`
 - Commits and pull requests → `CONTRIBUTING.md`
