@@ -30,7 +30,7 @@ const { themes } = useAppConfig()
     width: 50%;
     flex-wrap: wrap;
     padding: px-to-rem(30);
-    background-color: var(--color-surfaces-primary);
+    background-color: var(--surface-light-primary);
     gap: px-to-rem(15);
 }
 </style>
