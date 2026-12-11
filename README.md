@@ -5,9 +5,10 @@ Nuxt starter for Roadiz-driven sites and platforms, with UI stories, i18n, optim
 ## Quick start
 
 1) Duplicate `.env.sample` into `.env` and fill the required values.
-2) Install dependencies:
+2) Export the private registry credentials (see [Private npm registry](#private-npm-registry)), then install dependencies:
 
 ```bash
+export EVENTS_API_NPM_REGISTRY_URL=... EVENTS_API_NPM_TOKEN=...
 pnpm install
 ```
 
@@ -33,7 +34,7 @@ pnpm stories
 - Stories are available on `/_stories` to preview components.
 - Maintenance page is generated via a dedicated build.
 
-Full details: `docs/architecture.md`.
+Full details: `docs/architecture.md`. Frontend conventions: `docs/` (entry point for agents: `AGENTS.md`).
 
 ## Folder structure
 
@@ -46,8 +47,7 @@ Full details: `docs/architecture.md`.
 
 ## Prerequisites
 
-- Node `24.21.0`
-- PNPM `11.5.1` (via `corepack enable pnpm`)
+Node and pnpm versions are pinned in `package.json` (`engines`, `packageManager`). Enable pnpm with `corepack enable pnpm`.
 
 ## Environment (.env)
 
@@ -58,7 +58,7 @@ Duplicate `.env.sample` into `.env`, then fill in:
 - `NUXT_PUBLIC_INTERVENTION_REQUEST_*` for the image provider
 - `XILOFONE_*` if you want to fetch translations
 
-The full list and usage details are in `docs/architecture.md`.
+The full list is in `.env.sample`.
 
 ## Useful commands
 
@@ -117,8 +117,6 @@ NUXT_SERVER_API_URL=http://api.internal
 When `NUXT_SERVER_API_URL` is absent, both SSR and browser use `NUXT_PUBLIC_API_URL`. The server URL is never exposed to the client bundle.
 
 > **Warning:** `NUXT_SERVER_API_URL` must only be used for data fetching. Never use it to build URLs that are rendered in HTML (image `src`, anchor `href`, etc.): server and client would produce different values, causing Vue hydration mismatches. Rendered URLs always use `NUXT_PUBLIC_API_URL`.
-
-## Image
 
 ## Images
 
