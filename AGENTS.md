@@ -2,7 +2,7 @@
 
 Nuxt 4 SSR starter rendering a headless Roadiz CMS. Client projects are created from it, so every convention here becomes theirs. Humans start with `README.md`.
 
-This project's Baseline target is Baseline Widely available.
+This project's Baseline target is Baseline Widely available, declared once in the `browserslist` field of `package.json`, which Autoprefixer and the Vite build read.
 
 ## Sources of truth
 
