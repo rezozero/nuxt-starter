@@ -81,6 +81,6 @@
   },
   "packageManager": "pnpm@11.5.1",
   "browserslist": [
-    "baseline 2024"
+    "baseline widely available"
   ]
 }
