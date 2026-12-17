@@ -58,7 +58,7 @@
     "@floating-ui/vue": "^2.0.1",
     "@gtm-support/vue-gtm": "^3.2.0",
     "@popperjs/core": "^2.11.8",
-    "@sentry/nuxt": "^10.78.1",
+    "@sentry/nuxt": "^11.27.0",
     "@videojs/html": "10.9.0",
     "@videojs/vimeo-video": "10.9.0",
     "@videojs/youtube-video": "10.9.0",
