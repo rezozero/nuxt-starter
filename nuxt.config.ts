@@ -347,8 +347,6 @@ export default defineNuxtConfig({
             hd: 1920, // additional size
             qhd: 2500, // additional size
         },
-        // @ts-expect-error not working with [1]
-        densities: '1',
         presets: {
             default: {
                 sizes: 'xs:100vw md:100vw lg:100vw vl:100vw xl:100vw hd:100vw qhd:100vw',

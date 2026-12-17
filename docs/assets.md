@@ -25,6 +25,7 @@ import Logo from '~/assets/images/logo.svg?component'
 
 - `VRoadizImage` / `VRoadizMedia` render a Roadiz document, with an average-color placeholder (skipped for formats that are usually transparent); `VImg` wraps `@nuxt/image` with the Intervention Request provider.
 - `sizes` uses the named breakpoints and tells the browser the rendered width at each one: `sizes="xs:100vw md:50vw lg:600px"`. With `VPictureSource`, sources carrying a `media` condition come first.
+- Each `sizes` entry gives one file per density (`x1 x2`, the `@nuxt/image` default), and the browser multiplies the rendered width by the screen's pixel ratio to pick one. A fixed `px` image therefore needs no `densities` prop.
 - `preload` (and its `fetchPriority: 'high'`) goes on the above-the-fold image only (LCP).
 - A decorative image, whose meaning the neighbouring text carries, gets `alt=""`. The alternative text of a meaningful image is chosen in the component, from the editorial context, rather than taken implicitly from whatever the DAM holds.
 
