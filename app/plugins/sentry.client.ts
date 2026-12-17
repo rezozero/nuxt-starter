@@ -1,8 +1,8 @@
-import { captureError, initSentry } from '~/utils/sentry/client'
+import { captureError, configureSentry, loadSentry } from '~/utils/sentry/client'
 import { isIgnoredAppError } from '~/utils/sentry/error-status'
 
 /*
- * Sentry browser SDK, loaded once the app is ready, off the critical path.
+ * Sentry browser SDK, loaded once the app is ready, off the critical path, or at the first error.
  * Inactive while `runtimeConfig.public.sentry.dsn` (NUXT_PUBLIC_SENTRY_DSN) is empty.
  *
  * `@sentry/nuxt` is not initialised by a `sentry.client.config.ts` file: the module would then
@@ -18,6 +18,8 @@ export default defineNuxtPlugin({
     setup(nuxtApp) {
         const { sentry, site } = useRuntimeConfig().public
 
+        configureSentry(sentry?.dsn ? { dsn: sentry.dsn, environment: site.env } : undefined)
+
         if (!sentry?.dsn) return
 
         // Without `sentry.client.config.ts`, the module no longer hooks the Vue errors: forward them, as unhandled.
@@ -29,28 +31,15 @@ export default defineNuxtPlugin({
         })
 
         nuxtApp.hook('app:error', (error) => {
-            // Redirects and 404 pages are not errors to report
-            if (isIgnoredAppError(error)) return
+            // Redirects and 404 pages are not errors to report. An `Error` thrown by code,
+            // such as the `FetchError` of an API call, is reported whatever its status.
+            const isErrorPage = isNuxtError(error) || !(error instanceof Error)
+
+            if (isErrorPage && isIgnoredAppError(error)) return
 
             captureError(error, { mechanism: { handled: false, type: 'auto.function.nuxt.app-error' } })
         })
 
-        // Until the SDK installs its own global handlers
-        const onError = (event: ErrorEvent) => captureError(event.error ?? event.message, {
-            mechanism: { handled: false, type: 'auto.browser.global_handlers.onerror' },
-        })
-        const onUnhandledRejection = (event: PromiseRejectionEvent) => captureError(event.reason, {
-            mechanism: { handled: false, type: 'auto.browser.global_handlers.onunhandledrejection' },
-        })
-
-        window.addEventListener('error', onError)
-        window.addEventListener('unhandledrejection', onUnhandledRejection)
-
-        onNuxtReady(() => {
-            initSentry({ dsn: sentry.dsn, environment: site.env }).finally(() => {
-                window.removeEventListener('error', onError)
-                window.removeEventListener('unhandledrejection', onUnhandledRejection)
-            })
-        })
+        onNuxtReady(() => loadSentry())
     },
 })
