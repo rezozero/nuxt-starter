@@ -164,7 +164,7 @@ export async function useRoadizLoadMore<
                 delete data.value?.cacheTags // remove the temp cacheTags property
             })
 
-            pageData.value = data.value
+            pageData.value = data.value ?? null
         }
         else {
             const { data } = useNuxtData<PageData>(key)

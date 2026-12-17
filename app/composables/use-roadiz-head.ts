@@ -24,7 +24,7 @@ export function useRoadizHead(webResponse?: RoadizWebResponse, alternateLinks?: 
         .map((alternateLink: RoadizAlternateLink) => {
             return {
                 hid: `alternate-${alternateLink.locale}`,
-                rel: 'alternate',
+                rel: 'alternate' as const,
                 hreflang: alternateLink.locale,
                 href: joinURL(runtimeConfig.public.site.url, alternateLink.url!),
             }
