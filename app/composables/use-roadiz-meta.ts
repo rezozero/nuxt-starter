@@ -109,7 +109,7 @@ export async function useRoadizMeta(
         return commonContentData.value?.head?.shareImage
     })
 
-    const fallbackImageUrl = joinURL(runtimeConfig.app.cdnUrl || runtimeConfig.public.site.url, '/images/share.jpg')
+    const fallbackImageUrl = joinURL(runtimeConfig.app.cdnURL || runtimeConfig.public.site.url, '/images/share.jpg')
 
     async function resolveMetaImage(document: RoadizDocument | null | undefined): Promise<string | undefined> {
         if (!document?.processable) return undefined

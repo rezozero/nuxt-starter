@@ -82,7 +82,7 @@ export default defineNuxtConfig({
     css: ['~/assets/scss/main.scss'],
     vue: {
         compilerOptions: {
-            isCustomElement: tag => videoJsElements.has(tag),
+            isCustomElement: (tag: string) => videoJsElements.has(tag),
         },
     },
     runtimeConfig: {

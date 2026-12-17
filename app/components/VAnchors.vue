@@ -1,4 +1,4 @@
-<script  lang="ts" setup>
+<script lang="ts" setup>
 const { width } = useWindowSize()
 
 const props = defineProps<{

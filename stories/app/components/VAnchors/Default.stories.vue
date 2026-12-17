@@ -1,4 +1,4 @@
-<script  lang="ts" setup>
+<script lang="ts" setup>
 const items = [...Array(10).keys()].map((i) => {
     return {
         id: `id-${i}`,
