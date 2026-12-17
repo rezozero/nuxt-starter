@@ -47,7 +47,7 @@ Full details: `docs/architecture.md`. Frontend conventions: `docs/` (entry point
 
 ## Prerequisites
 
-Node and pnpm versions are pinned in `package.json` (`engines`, `packageManager`). Enable pnpm with `corepack enable pnpm`.
+Node and pnpm versions are pinned in `package.json` (`engines`, `packageManager`). Node 25+ no longer ships Corepack: install it, then enable pnpm with `npm i -g corepack && corepack enable pnpm`.
 
 ## Environment (.env)
 

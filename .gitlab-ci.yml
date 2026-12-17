@@ -11,7 +11,7 @@ include:
 # Shared setup for Node jobs (install dependencies with a cached pnpm store).
 # EVENTS_API_NPM_* variables are read from the project CI/CD variables when set.
 .node:
-    image: node:24.22.2-alpine
+    image: node:26.15.0-alpine
     interruptible: true
     rules:
         -   if: '$CI_COMMIT_BRANCH == "develop"'
@@ -22,6 +22,8 @@ include:
             - ./node_modules/
             - ./.pnpm-store/
     before_script:
+        # Node 25+ no longer ships Corepack
+        - npm i -g corepack@latest
         - corepack enable
         - pnpm config set store-dir .pnpm-store
         - pnpm install --frozen-lockfile
