@@ -9,6 +9,7 @@
 	"carousel.next_slide_aria": "Diapositive suivante",
 	"carousel.previous_slide_aria": "Diapositive précédente",
 	"carousel.progress": "Diapositive { index } sur { length }",
+	"carousel.roledescription": "carrousel",
 	"close": "Fermer",
 	"collapse_text": "Replier le texte",
 	"consent.unavailable_message": "Le gestionnaire de cookies est bloqué, sans doute par un bloqueur de publicités. Pour gérer vos cookies, autorisez les scripts de ce site, puis rechargez la page.",
