@@ -62,6 +62,7 @@
 	"load_more_retry": "Réessayer",
 	"maintenance_page.body": "Le site est en maintenance. Merci de revenir plus tard.",
 	"maintenance_page.title": "Maintenance en cours",
+	"media_viewer.aria_label": "Visionneuse de médias",
 	"open": "Ouvrir",
 	"page": "Page { page }",
 	"pagination.next_page": "Page suivante",

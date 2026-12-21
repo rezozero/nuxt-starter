@@ -70,6 +70,7 @@ onBeforeUnmount(() => {
             v-if="documents?.length"
             ref="carousel"
             v-model:index="slideIndex"
+            :aria-label="$t('media_viewer.aria_label')"
             :class="$style.carousel"
         >
             <template #controls="{ snapCount }">
