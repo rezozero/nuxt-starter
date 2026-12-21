@@ -55,21 +55,50 @@ useCarouselOverscroll({ element: list, isDragging, axis: axisRef })
 // MODEL
 // The scroll position is the source of truth: the model follows it,
 // and only a value it does not hold yet scrolls the list
-watch(currentIndex, value => index.value = value)
+
+// Index asked while the list can't be measured (hidden, or its slides not rendered yet):
+// applied without animation as soon as it can, the model keeps it until then
+let pendingIndex: number | null = index.value > 0 ? index.value : null
+
+function isMeasurable() {
+    const element = list.value
+    if (!element?.children.length) return false
+    return (props.axis === 'x' ? element.clientWidth : element.clientHeight) > 0
+}
+
+function applyPendingIndex() {
+    if (pendingIndex === null || !isMeasurable()) return
+
+    const target = Math.max(0, Math.min(pendingIndex, snapCount.value - 1))
+    pendingIndex = null
+    scrollToIndex(target, 'instant')
+    // The list may already be on the target: the model doesn't get it back from the scroll
+    index.value = target
+}
+
+watch(currentIndex, (value) => {
+    if (pendingIndex === null) index.value = value
+})
 
 watch(index, (value) => {
-    // Not measured yet: the mount scrolls to the model
-    if (value === currentIndex.value || !snapCount.value) return
+    if (value === currentIndex.value && pendingIndex === null) return
 
+    if (!isMeasurable()) {
+        pendingIndex = value
+        return
+    }
+
+    pendingIndex = null
     const target = Math.max(0, Math.min(value, snapCount.value - 1))
     // Out of the reachable positions: give the model the closest one back
     if (target !== value) index.value = target
     else scrollToIndex(target)
 })
 
-onMounted(() => {
-    if (index.value > 0) scrollToIndex(Math.min(index.value, snapCount.value - 1), 'instant')
-})
+// After the scroll composable's own observers, so the layout is already measured
+onMounted(applyPendingIndex)
+watch(snapCount, applyPendingIndex, { flush: 'post' })
+useResizeObserver(list, applyPendingIndex)
 
 const { t } = useI18n()
 
