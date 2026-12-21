@@ -15,6 +15,15 @@ const props = withDefaults(defineProps<{
     dragThreshold: 0.15,
 })
 
+// Index of the snap position: the parent writes it to move the carousel, the carousel writes it when the user scrolls
+const index = defineModel<number>('index', { default: 0 })
+
+defineSlots<{
+    default(props: { itemClass: string | undefined }): unknown
+    // Read-only state for the controls, rendered before the list (APG: controls come first)
+    controls(props: { snapCount: number, progress: number, canPrev: boolean, canNext: boolean }): unknown
+}>()
+
 const list = ref<HTMLUListElement | null>(null)
 
 const enableDragRef = toRef(props, 'enableDrag')
@@ -46,8 +55,6 @@ const {
     isSnapping,
     onScroll,
     scrollToIndex,
-    triggerPrev,
-    triggerNext,
 } = useCarouselScroll({
     element: list,
     isDragging,
@@ -58,6 +65,25 @@ const {
 // "Rubber band" effect when dragging past the first or last slide (mouse devices only)
 useCarouselOverscroll({ element: list, isDragging, axis: axisRef })
 
+// MODEL
+// The scroll position is the source of truth: the model follows it,
+// and only a value it does not hold yet scrolls the list
+watch(currentIndex, value => index.value = value)
+
+watch(index, (value) => {
+    // Not measured yet: the mount scrolls to the model
+    if (value === currentIndex.value || !snapCount.value) return
+
+    const target = Math.max(0, Math.min(value, snapCount.value - 1))
+    // Out of the reachable positions: give the model the closest one back
+    if (target !== value) index.value = target
+    else scrollToIndex(target)
+})
+
+onMounted(() => {
+    if (index.value > 0) scrollToIndex(Math.min(index.value, snapCount.value - 1), 'instant')
+})
+
 const { t } = useI18n()
 
 // Count reachable positions, not slides: the trailing slides share the last one, so the
@@ -66,18 +92,7 @@ const liveText = computed(() => snapCount.value > 1
     ? t('carousel.progress', { index: currentIndex.value + 1, length: snapCount.value })
     : '')
 
-defineExpose({
-    list,
-    triggerPrev,
-    triggerNext,
-    scrollToIndex,
-    canPrev,
-    canNext,
-    currentIndex,
-    progress,
-    snapCount,
-    isDragging,
-})
+defineExpose({ list, scrollToIndex })
 </script>
 
 <template>
@@ -94,6 +109,13 @@ defineExpose({
         >
             {{ liveText }}
         </div>
+        <slot
+            name="controls"
+            :snap-count="snapCount"
+            :progress="progress"
+            :can-prev="canPrev"
+            :can-next="canNext"
+        />
         <!-- Focusable once it overflows, so the arrow keys scroll it natively: Safari never makes
              a scroll container focusable, other browsers only when it holds no focusable element -->
         <ul

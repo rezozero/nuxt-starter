@@ -2,44 +2,27 @@
 import type { ThemeProps } from '~~/types/theme'
 
 type VCarouselControlsProps = ThemeProps & {
-    progress?: number
-    disabledPrev?: boolean
-    disabledNext?: boolean
-    totalIndexes?: number
-    currentIndex?: number
+    // Number of snap positions, from the `controls` slot of `VCarousel`
+    snapCount: number
     displayNumbers?: boolean
 }
 
-const props = withDefaults(defineProps<VCarouselControlsProps>(), {
-    disabledPrev: true,
-    disabledNext: false,
-    progress: 0,
-})
+const props = defineProps<VCarouselControlsProps>()
 
-const emit = defineEmits<{
-    prev: []
-    next: []
-}>()
+const index = defineModel<number>({ default: 0 })
 
-// Nothing to scroll: the controls are useless
-const isHidden = computed(() => props.disabledPrev && props.disabledNext)
+// Nothing to scroll (also before the carousel is measured): the controls are useless
+const isHidden = computed(() => props.snapCount <= 1)
 
-/**
- * The progress is the current index over the total indexes (the positions reachable by scrolling),
- * falling back to a plain 0-1 progress value when those aren't provided.
- */
-const internalProgress = computed(() => {
-    if (!props.totalIndexes || props.currentIndex == null) return props.progress
-    return (props.currentIndex + 1) / props.totalIndexes
-})
+const progress = computed(() => props.snapCount ? (index.value + 1) / props.snapCount : 0)
 
 function formatNumber(value: number) {
     return String(value).padStart(2, '0')
 }
 
 const numbersOutput = computed(() => {
-    if (!props.displayNumbers || !props.totalIndexes || props.currentIndex == null) return
-    return `${formatNumber(props.currentIndex + 1)} / ${formatNumber(props.totalIndexes)}`
+    if (!props.displayNumbers || isHidden.value) return
+    return `${formatNumber(index.value + 1)} / ${formatNumber(props.snapCount)}`
 })
 </script>
 
@@ -57,21 +40,21 @@ const numbersOutput = computed(() => {
         </div>
         <VButton
             icon-name="arrow-left"
-            :disabled="disabledPrev"
+            :disabled="index <= 0"
             :theme="theme ?? undefined"
             :aria-label="$t('carousel.previous_slide_aria')"
-            @click="emit('prev')"
+            @click="index = Math.max(index - 1, 0)"
         />
         <VCarouselProgress
-            :progress="internalProgress"
+            :progress="progress"
             :theme="theme"
         />
         <VButton
             icon-name="arrow-right"
-            :disabled="disabledNext"
+            :disabled="index >= snapCount - 1"
             :theme="theme ?? undefined"
             :aria-label="$t('carousel.next_slide_aria')"
-            @click="emit('next')"
+            @click="index = Math.min(index + 1, snapCount - 1)"
         />
     </div>
 </template>

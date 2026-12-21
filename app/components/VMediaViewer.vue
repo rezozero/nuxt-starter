@@ -9,13 +9,9 @@ const theme = 'dark'
 
 const { themeClass } = useThemeProvider({ preferredTheme: theme })
 
-const { documents, slideIndex, close } = useMediaViewer()
+const { documents, slideIndex, close, nextSlide, previousSlide } = useMediaViewer()
 
 const carousel = ref<InstanceType<typeof VCarousel> | null>(null)
-
-// The shared index only gives the slide to open on, the carousel then owns it
-const initialIndex = slideIndex.value
-const currentIndex = computed(() => carousel.value?.currentIndex ?? initialIndex)
 
 useEventListener('keyup', onKeyPressed)
 
@@ -23,16 +19,16 @@ function onKeyPressed(event: KeyboardEvent) {
     if (event.key === 'Escape') close()
     // The focused carousel already scrolls with the arrow keys
     else if (event.target instanceof Node && carousel.value?.list?.contains(event.target)) return
-    else if (event.key === 'ArrowLeft') carousel.value?.triggerPrev()
-    else if (event.key === 'ArrowRight') carousel.value?.triggerNext()
+    else if (event.key === 'ArrowLeft') previousSlide()
+    else if (event.key === 'ArrowRight') nextSlide()
 }
 
 const copyrightContent = computed(() => {
-    return documents.value?.[currentIndex.value]?.copyright
+    return documents.value?.[slideIndex.value]?.copyright
 })
 
 const description = computed(() => {
-    return documents.value?.[currentIndex.value]?.description
+    return documents.value?.[slideIndex.value]?.description
 })
 
 // Playback controls exposed by each slide media (`VRoadizMedia`)
@@ -45,13 +41,12 @@ function setMediaRef(element: unknown, index: number) {
 }
 
 // pause the video of the slide left
-watch(currentIndex, (_index, oldIndex) => mediaRefs[oldIndex]?.pause?.())
+watch(slideIndex, (_index, oldIndex) => mediaRefs[oldIndex]?.pause?.())
 
 const root = ref<HTMLDialogElement | null>(null)
 
 onMounted(() => {
     root.value?.showModal()
-    if (initialIndex > 0) carousel.value?.scrollToIndex(initialIndex, 'instant')
 })
 
 onBeforeUnmount(() => {
@@ -71,22 +66,20 @@ onBeforeUnmount(() => {
             emphasis="low"
             @click="close"
         />
-        <VCarouselControls
-            v-if="documents?.length && documents.length > 1"
-            :disabled-prev="!carousel?.canPrev"
-            :disabled-next="!carousel?.canNext"
-            :total-indexes="carousel?.snapCount"
-            :current-index="carousel?.currentIndex"
-            :class="$style.controls"
-            :theme="theme"
-            @prev="carousel?.triggerPrev()"
-            @next="carousel?.triggerNext()"
-        />
         <VCarousel
             v-if="documents?.length"
             ref="carousel"
+            v-model:index="slideIndex"
             :class="$style.carousel"
         >
+            <template #controls="{ snapCount }">
+                <VCarouselControls
+                    v-model="slideIndex"
+                    :snap-count="snapCount"
+                    :class="$style.controls"
+                    :theme="theme"
+                />
+            </template>
             <template #default="{ itemClass }">
                 <li
                     v-for="(document, documentIndex) in documents"
@@ -102,8 +95,8 @@ onBeforeUnmount(() => {
                         }"
                         :video="{
                             hideThumbnail: true,
-                            autoplay: currentIndex === documentIndex,
-                            muted: currentIndex !== documentIndex,
+                            autoplay: slideIndex === documentIndex,
+                            muted: slideIndex !== documentIndex,
                             playsinline: true,
                         }"
                     />

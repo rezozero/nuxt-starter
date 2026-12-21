@@ -23,6 +23,8 @@ export const useCarouselScroll = (options: {
     const isSnapping = ref(false)
 
     let cachedOffsets: number[] = []
+    // Identifies the last programmatic scroll, so an older one can't end the snapping state of a newer one
+    let scrollId = 0
 
     const cacheLayout = (): void => {
         const el = element.value
@@ -64,7 +66,9 @@ export const useCarouselScroll = (options: {
                 closest = i
             }
         }
-        currentIndex.value = closest
+        // During a programmatic scroll the index stays on its target, so it doesn't go
+        // through the slides in between (the model would then restart from one of them)
+        if (!isSnapping.value) currentIndex.value = closest
 
         // Number of distinct positions actually reachable by scrolling (i.e. slides
         // still left to reveal), as opposed to the raw slide count: several trailing
@@ -82,27 +86,28 @@ export const useCarouselScroll = (options: {
         if (!el) return
         const targetScroll = cachedOffsets[index]
         if (targetScroll == null) return
+        currentIndex.value = index
         const currentPos = isX() ? el.scrollLeft : el.scrollTop
         if (behavior === 'smooth' && Math.abs(currentPos - targetScroll) < 1) return
 
         el.scrollTo({ [isX() ? 'left' : 'top']: targetScroll, behavior })
 
         if (behavior === 'smooth') {
+            const id = ++scrollId
             isSnapping.value = true
-            let cleared = false
             const clear = (): void => {
-                if (cleared) return
-                cleared = true
+                if (id !== scrollId) return
+                scrollId++
                 isSnapping.value = false
                 el.removeEventListener('scrollend', clear)
+                // Back to the position actually reached (ex: the user scrolled meanwhile)
+                onScroll()
             }
+            // `scrollend` isn't Baseline Widely available yet: the timeout covers the browsers without it
             el.addEventListener('scrollend', clear, { once: true })
             setTimeout(clear, 800)
         }
     }
-
-    const triggerPrev = (): void => scrollToIndex(currentIndex.value - 1)
-    const triggerNext = (): void => scrollToIndex(currentIndex.value + 1)
 
     // On drag release, move to the adjacent slide as soon as the drag exceeds
     // the threshold, otherwise snap to the closest slide
@@ -160,7 +165,5 @@ export const useCarouselScroll = (options: {
         isSnapping,
         onScroll,
         scrollToIndex,
-        triggerPrev,
-        triggerNext,
     }
 }

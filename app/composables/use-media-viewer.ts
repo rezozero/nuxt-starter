@@ -12,5 +12,8 @@ export function useMediaViewer() {
     }
     const close = () => (documents.value = null)
 
-    return { documents, slideIndex, isOpen, open, close }
+    const previousSlide = () => slideIndex.value = Math.max(slideIndex.value - 1, 0)
+    const nextSlide = () => slideIndex.value = Math.min(slideIndex.value + 1, (documents.value?.length || 1) - 1)
+
+    return { documents, slideIndex, isOpen, open, close, nextSlide, previousSlide }
 }

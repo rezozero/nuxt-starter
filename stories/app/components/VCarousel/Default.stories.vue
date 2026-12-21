@@ -1,28 +1,24 @@
 <script setup lang="ts">
-import type { VCarousel } from '#components'
-
 const numSlides = 10
-const carousel = ref<InstanceType<typeof VCarousel> | null>(null)
+const index = ref(0)
 </script>
 
 <template>
     <NuxtStory>
         <div :class="$style.root">
-            <VCarouselControls
-                :class="$style.controls"
-                :disabled-prev="!carousel?.canPrev"
-                :disabled-next="!carousel?.canNext"
-                :total-indexes="carousel?.snapCount"
-                :current-index="carousel?.currentIndex"
-                display-numbers
-                @prev="carousel?.triggerPrev()"
-                @next="carousel?.triggerNext()"
-            />
             <VCarousel
-                ref="carousel"
+                v-model:index="index"
                 aria-label="Story carousel"
                 :list-class-name="$style.list"
             >
+                <template #controls="{ snapCount }">
+                    <VCarouselControls
+                        v-model="index"
+                        :class="$style.controls"
+                        :snap-count="snapCount"
+                        display-numbers
+                    />
+                </template>
                 <template #default="{ itemClass }">
                     <li
                         v-for="i in numSlides"
@@ -33,6 +29,12 @@ const carousel = ref<InstanceType<typeof VCarousel> | null>(null)
                     </li>
                 </template>
             </VCarousel>
+            <button
+                type="button"
+                @click="index = numSlides - 1"
+            >
+                Go to the last slide (index {{ index }})
+            </button>
         </div>
     </NuxtStory>
 </template>
