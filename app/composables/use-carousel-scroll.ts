@@ -88,7 +88,9 @@ export const useCarouselScroll = (options: {
         if (targetScroll == null) return
         currentIndex.value = index
         const currentPos = isX() ? el.scrollLeft : el.scrollTop
-        if (behavior === 'smooth' && Math.abs(currentPos - targetScroll) < 1) return
+        const maxScroll = isX() ? el.scrollWidth - el.clientWidth : el.scrollHeight - el.clientHeight
+        // The trailing slides can't scroll further than the end: no scroll, so no `scrollend` either
+        if (behavior === 'smooth' && Math.abs(currentPos - Math.min(targetScroll, maxScroll)) < 1) return
 
         el.scrollTo({ [isX() ? 'left' : 'top']: targetScroll, behavior })
 
@@ -150,10 +152,14 @@ export const useCarouselScroll = (options: {
         onScroll()
     })
 
-    useResizeObserver(element, () => {
+    const updateLayout = (): void => {
         cacheLayout()
         onScroll()
-    })
+    }
+
+    useResizeObserver(element, updateLayout)
+    // Slides added or removed later don't always resize the list (ex: its width is set by its parent)
+    useMutationObserver(element, updateLayout, { childList: true })
 
     return {
         canPrev,

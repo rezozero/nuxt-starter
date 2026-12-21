@@ -22,6 +22,8 @@ export function useCarouselDrag(options: UseCarouselDragOptions) {
     let dragAllowed = false
     let gesture: DragGesture | null = null
     let resizeObserver: ResizeObserver | null = null
+    // Element the listeners are bound to: the template ref is already null when the component unmounts
+    let boundElement: HTMLElement | null = null
 
     function checkAvailability(direction = 'x') {
         const el = getHtmlElement(options.element)
@@ -37,10 +39,11 @@ export function useCarouselDrag(options: UseCarouselDragOptions) {
     }
 
     function onClick(event: MouseEvent) {
-        if (!wasTap) {
-            event.preventDefault()
-            event.stopImmediatePropagation()
-        }
+        if (wasTap) return
+        // Only the click that ends the drag is blocked, not a later one from the keyboard or an assistive technology
+        wasTap = true
+        event.preventDefault()
+        event.stopImmediatePropagation()
     }
 
     function createResizeObserver() {
@@ -103,15 +106,18 @@ export function useCarouselDrag(options: UseCarouselDragOptions) {
                 setStyle(false)
                 wasTap = state.tap
                 dragAllowed = false
+                // The click, when there is one, is dispatched in the same task as the release
+                if (!wasTap) setTimeout(() => wasTap = true)
             },
         })
 
         element.addEventListener('click', onClick, true)
+        boundElement = element
         listen = true
     }
 
-    function destroy(el?: UseCarouselDragOptions['element']) {
-        const element = toValue(options.element) || toValue(el)
+    function destroy() {
+        const element = boundElement
         if (!element) return
 
         disposeResizeObserver()
@@ -119,12 +125,14 @@ export function useCarouselDrag(options: UseCarouselDragOptions) {
         gesture = null
 
         element.removeEventListener('click', onClick, true)
+        boundElement = null
+        isDragging.value = false
         listen = false
     }
 
-    watch(options.element, (el, prevEl) => {
+    watch(options.element, (el) => {
         if (el && !listen) init()
-        else if (!el && listen) destroy(prevEl)
+        else if (!el && listen) destroy()
     })
 
     onMounted(init)

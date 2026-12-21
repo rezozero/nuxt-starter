@@ -29,19 +29,6 @@ const list = ref<HTMLUListElement | null>(null)
 const enableDragRef = toRef(props, 'enableDrag')
 const axisRef = toRef(props, 'axis')
 
-// Prevent the scroll (touch and wheel) when the prop "enableScroll" is false
-const preventScroll = (event: Event) => event.preventDefault()
-watchEffect((onCleanup) => {
-    const element = list.value
-    if (!element || props.enableScroll) return
-    element.addEventListener('wheel', preventScroll, { passive: false })
-    element.addEventListener('touchstart', preventScroll, { passive: false })
-    onCleanup(() => {
-        element.removeEventListener('wheel', preventScroll)
-        element.removeEventListener('touchstart', preventScroll)
-    })
-})
-
 // Drag with a mouse pointer, touch devices use the native scroll
 const { isDragging } = useCarouselDrag({ element: list, enableDrag: enableDragRef, axis: axisRef })
 
@@ -120,12 +107,13 @@ defineExpose({ list, scrollToIndex })
              a scroll container focusable, other browsers only when it holds no focusable element -->
         <ul
             ref="list"
-            :tabindex="canPrev || canNext ? 0 : undefined"
+            :tabindex="enableScroll && (canPrev || canNext) ? 0 : undefined"
             :class="[
                 $style.list,
                 (isDragging || isSnapping) && $style['list--dragging'],
                 !enableDrag && $style['list--drag-disabled'],
                 axis === 'y' && $style['list--axis-y'],
+                !enableScroll && $style['list--scroll-disabled'],
                 listClassName,
             ]"
             @scroll.passive="onScroll"
@@ -166,15 +154,25 @@ defineExpose({ list, scrollToIndex })
         }
     }
 
+    // Only the swipe along the carousel axis is blocked: the page still scrolls from the carousel
     &--drag-disabled {
         cursor: default;
-        touch-action: none;
+        touch-action: pan-y;
     }
 
     &--axis-y {
         overflow: hidden auto;
         flex-direction: column;
         scroll-snap-type: var(--v-carousel-scroll-snap-type, y mandatory);
+
+        &.list--drag-disabled {
+            touch-action: pan-x;
+        }
+    }
+
+    // No user scroll (wheel, touch, keyboard), the controls and the mouse drag still scroll the list
+    &--scroll-disabled {
+        overflow: hidden;
     }
 }
 
