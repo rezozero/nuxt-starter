@@ -43,9 +43,9 @@ function fetchAllByLocale(path: string, _locale = 'fr', params: RoadizRequestPar
 }
 
 function fetchResourcesByLocale(locale: string) {
+    // No `node.visible` filter: in Roadiz it only hides a node from menus, the page stays reachable and indexable.
     const nodes = fetchAllByLocale('/nodes_sources', locale, {
         'reachable': true,
-        'node.visible': true,
         'noIndex': false,
         'properties[0]': 'url',
         'properties[node][]': 'updatedAt',
