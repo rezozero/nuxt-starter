@@ -76,7 +76,7 @@ export function loadSentry(): Promise<void> {
 
     loading ??= import('~/utils/sentry/sdk')
         .then((module) => {
-            module.init(sentryOptions)
+            module.init({ ...sentryOptions, dataCollection: sentryDataCollection })
             sdk = module
             queue.splice(0).forEach(({ error, hint }) => module.captureException(error, hint))
         })
