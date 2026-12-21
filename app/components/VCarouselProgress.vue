@@ -1,4 +1,4 @@
-<script  lang="ts" setup>
+<script lang="ts" setup>
 import type { ThemeProps } from '~~/types/theme'
 
 const props = defineProps<{

@@ -8,7 +8,7 @@ Roadiz owns the URLs. `app/pages/[...slug].vue` is the only content route:
 
 ```
 HTTP request
-  -> app/pages/[...slug].vue           defineI18nRoute(false): no Nuxt i18n route
+  -> app/pages/[...slug].vue           definePageMeta({ i18n: false }): no Nuxt i18n route
     -> useRoadizWebResponse(route.path)
       -> error            -> showError()
       -> other canonical  -> navigateTo(url, { redirectCode: 301 })

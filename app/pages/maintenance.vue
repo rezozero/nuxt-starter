@@ -1,15 +1,14 @@
-<script  lang="ts" setup>
+<script lang="ts" setup>
 // // To use app components, ensure that they are not ignored in nuxt.config during pre-rendering build
 
 definePageMeta({
     layout: false,
+    i18n: false,
 })
 
 useSeoMeta({
     robots: 'noindex, nofollow',
 })
-
-defineI18nRoute(false)
 </script>
 
 <template>

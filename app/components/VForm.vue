@@ -17,7 +17,7 @@ export type SubmitFunction = (arg: FormSubmitParams) => Promise<void>
 const emit = defineEmits(['submit'])
 
 // MODEL
-const model = defineModel<Record<string, unknown>>({ default: {} })
+const model = defineModel<Record<string, unknown>>({ default: () => ({}) })
 
 const props = defineProps({
     schema: {

@@ -1,4 +1,4 @@
-<script  lang="ts" setup>
+<script lang="ts" setup>
 import image from '~stories/assets/fixtures/documents/image-01.json'
 
 const cardProps = {

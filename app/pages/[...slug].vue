@@ -5,10 +5,9 @@ import { defaultPageTransition } from '~/transitions/default-page-transition'
 
 definePageMeta({
     pageTransition: defaultPageTransition,
+    // Roadiz handles the routing
+    i18n: false,
 })
-
-// Roadiz handles the routing
-defineI18nRoute(false)
 
 const route = useRoute()
 const {

@@ -12,12 +12,15 @@ export interface VCarouselProps {
     swiperOptions?: SwiperOptions
 }
 
+// `index` is also declared in the props to read what the parent passed (undefined when unbound),
+// where the model also follows the changes Swiper makes.
+// eslint-disable-next-line vue/no-dupe-keys
 const slideIndex = defineModel<number>('index', { default: 0 })
 const snapLength = defineModel<number>('snapLength', { default: 1 })
 
 const carouselEnabled = defineModel<boolean>('enabled', { default: false })
 
-const props = withDefaults(defineProps<VCarouselProps & { index?: number, enabled?: boolean }>(), { lazy: true })
+const props = withDefaults(defineProps<VCarouselProps & { index?: number }>(), { lazy: true })
 
 const emit = defineEmits<{
     progress: [number]
