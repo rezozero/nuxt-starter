@@ -1,32 +1,40 @@
 <script setup lang="ts">
-const slideIndex = ref(0)
 const numSlides = 10
-const snapGridLength = ref(numSlides)
+const index = ref(0)
 </script>
 
 <template>
     <NuxtStory>
-        <div
-            :class="$style.root"
-        >
+        <div :class="$style.root">
             <VCarousel
-                v-slot="{ slideClass }"
-                v-model:index="slideIndex"
-                v-model:snap-length="snapGridLength"
+                v-model:index="index"
+                aria-label="Story carousel"
+                :list-class-name="$style.list"
             >
-                <li
-                    v-for="i in numSlides"
-                    :key="i"
-                    :class="[...slideClass, $style.slide]"
-                >
-                    Slide {{ i }}
-                </li>
+                <template #controls="{ snapCount }">
+                    <VCarouselControls
+                        v-model="index"
+                        :class="$style.controls"
+                        :snap-count="snapCount"
+                        display-numbers
+                    />
+                </template>
+                <template #default="{ itemClass }">
+                    <li
+                        v-for="i in numSlides"
+                        :key="i"
+                        :class="[itemClass, $style.slide]"
+                    >
+                        Slide {{ i }}
+                    </li>
+                </template>
             </VCarousel>
-            <VCarouselControls
-                v-model="slideIndex"
-                :snap-length="snapGridLength"
-                display-numbers
-            />
+            <button
+                type="button"
+                @click="index = numSlides - 1"
+            >
+                Go to the last slide (index {{ index }})
+            </button>
         </div>
     </NuxtStory>
 </template>
@@ -38,11 +46,22 @@ const snapGridLength = ref(numSlides)
     border: 1px solid #ccc;
 }
 
-.slide {
-    --v-carousel-slide-width: 400px;
-    --v-carousel-slide-margin-right: 20px;
-    --v-carousel-slide-height: 200px;
+.controls {
+    padding: 10px var(--gutter);
+}
 
+.list {
+    --v-carousel-list-padding: 20px var(--gutter);
+    --v-carousel-list-scroll-padding: 0 var(--gutter);
+}
+
+.slide {
+    --v-carousel-item-width: 400px;
+
+    display: flex;
+    height: 200px;
+    align-items: center;
+    justify-content: center;
     background-color: lightgray;
 }
 </style>

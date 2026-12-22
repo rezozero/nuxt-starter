@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { VCarousel } from '#components'
 import { useEventListener } from '@vueuse/core'
 import { isVideo } from '~/utils/roadiz/document'
 
@@ -10,12 +11,14 @@ const { themeClass } = useThemeProvider({ preferredTheme: theme })
 
 const { documents, slideIndex, close, nextSlide, previousSlide } = useMediaViewer()
 
-const snapLength = ref(documents.value?.length || 0)
+const carousel = ref<InstanceType<typeof VCarousel> | null>(null)
 
 useEventListener('keyup', onKeyPressed)
 
 function onKeyPressed(event: KeyboardEvent) {
     if (event.key === 'Escape') close()
+    // The focused carousel already scrolls with the arrow keys
+    else if (event.target instanceof Node && carousel.value?.list?.contains(event.target)) return
     else if (event.key === 'ArrowLeft') previousSlide()
     else if (event.key === 'ArrowRight') nextSlide()
 }
@@ -63,49 +66,52 @@ onBeforeUnmount(() => {
             emphasis="low"
             @click="close"
         />
-        <VCarouselControls
-            v-if="documents?.length && documents.length > 1"
-            v-model="slideIndex"
-            :snap-length="snapLength"
-            :class="$style.controls"
-            :theme="theme"
-        />
         <VCarousel
             v-if="documents?.length"
-            v-slot="{ slideClass }"
+            ref="carousel"
             v-model:index="slideIndex"
-            v-model:snap-length="snapLength"
+            :aria-label="$t('media_viewer.aria_label')"
             :class="$style.carousel"
         >
-            <div
-                v-for="(document, documentIndex) in documents"
-                :key="document['@id']"
-                :class="[...slideClass, $style.slide]"
-            >
-                <VRoadizMedia
-                    :ref="(element) => setMediaRef(element, documentIndex)"
-                    :class="[$style.media, isVideo(document) && $style['media--video']]"
-                    :document="document"
-                    :image="{
-                        sizes: 'sm:100vw xs:100vw md:90vw lg:90vw vl:90vw xl:90vw xxl:90vw hd:90vw qhd:90vw',
-                    }"
-                    :video="{
-                        hideThumbnail: true,
-                        autoplay: slideIndex === documentIndex,
-                        muted: slideIndex !== documentIndex,
-                        playsinline: true,
-                    }"
+            <template #controls="{ snapCount }">
+                <VCarouselControls
+                    v-model="slideIndex"
+                    :snap-count="snapCount"
+                    :class="$style.controls"
+                    :theme="theme"
                 />
-                <div
-                    v-if="document.description"
-                    :class="$style.description"
+            </template>
+            <template #default="{ itemClass }">
+                <li
+                    v-for="(document, documentIndex) in documents"
+                    :key="document['@id']"
+                    :class="[itemClass, $style.slide]"
                 >
-                    <VClampedText
-                        :content="document.description"
-                        :lines="1"
+                    <VRoadizMedia
+                        :ref="(element) => setMediaRef(element, documentIndex)"
+                        :class="[$style.media, isVideo(document) && $style['media--video']]"
+                        :document="document"
+                        :image="{
+                            sizes: 'sm:100vw xs:100vw md:90vw lg:90vw vl:90vw xl:90vw xxl:90vw hd:90vw qhd:90vw',
+                        }"
+                        :video="{
+                            hideThumbnail: true,
+                            autoplay: slideIndex === documentIndex,
+                            muted: slideIndex !== documentIndex,
+                            playsinline: true,
+                        }"
                     />
-                </div>
-            </div>
+                    <div
+                        v-if="document.description"
+                        :class="$style.description"
+                    >
+                        <VClampedText
+                            :content="document.description"
+                            :lines="1"
+                        />
+                    </div>
+                </li>
+            </template>
         </VCarousel>
         <VCopyright
             v-if="copyrightContent"
@@ -164,18 +170,17 @@ onBeforeUnmount(() => {
 }
 
 .carousel {
-    --v-carousel-slide-width: calc(100vw - var(--gutter) * 2);
-    --v-carousel-slide-margin-right: var(--gutter);
-    --v-carousel-swiper-wrapper-height: 100%;
+    --v-carousel-list-height: 100%;
+    --v-carousel-item-width: calc(100vw - var(--gutter) * 2);
+    --v-carousel-item-height: 100%;
+    --v-carousel-gap: var(--gutter);
 
     overflow: hidden;
     height: 100%;
-    align-items: center;
 
     @include media('>=lg') {
-        --v-carousel-slide-width: calc((100vw - var(--gutter) * 4) * 10 / 12);
-        --v-carousel-slide-height: 100vh;
-        --v-carousel-slide-margin-right: calc(#{flex-grid(1, 12, 'vw', true)} + var(--gutter) * 3);
+        --v-carousel-item-width: calc((100vw - var(--gutter) * 4) * 10 / 12);
+        --v-carousel-gap: calc(#{flex-grid(1, 12, 'vw', true)} + var(--gutter) * 3);
     }
 }
 

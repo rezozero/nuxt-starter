@@ -1,235 +1,219 @@
 <script lang="ts" setup>
-import type { Swiper, SwiperModule, SwiperOptions } from 'swiper/types'
-import { focusFirstElement } from '~/utils/a11y/focusable'
-import { getHtmlElement } from '~/utils/ref/get-html-element'
-
-export interface VCarouselProps {
-    tag?: string
-    swiperWrapperTag?: string
-    swiperWrapperClass?: string
-    lazy?: boolean
-    asyncSlides?: boolean
-    swiperOptions?: SwiperOptions
-}
-
-// `index` is also declared in the props to read what the parent passed (undefined when unbound),
-// where the model also follows the changes Swiper makes.
-// eslint-disable-next-line vue/no-dupe-keys
-const slideIndex = defineModel<number>('index', { default: 0 })
-const snapLength = defineModel<number>('snapLength', { default: 1 })
-
-const carouselEnabled = defineModel<boolean>('enabled', { default: false })
-
-const props = withDefaults(defineProps<VCarouselProps & { index?: number }>(), { lazy: true })
-
-const emit = defineEmits<{
-    progress: [number]
-    onSlideEnd: []
-}>()
-
-const root = ref<HTMLElement | null>(null)
-const swiperWrapper = ref<HTMLElement | null>(null)
-
-useCarousel({
-    element: swiperWrapper,
-    lazy: props.lazy,
-    asyncSlides: props.asyncSlides,
-    init: createSwiper,
+const props = withDefaults(defineProps<{
+    // Only for slideshows, not for scrolling lists: enables the carousel semantics and position announcements (APG)
+    ariaLabel?: string
+    listClassName?: string
+    enableDrag?: boolean
+    enableScroll?: boolean
+    axis?: 'x' | 'y'
+    // Fraction of a slide to drag (mouse) before moving to the adjacent one
+    dragThreshold?: number
+}>(), {
+    enableDrag: true,
+    enableScroll: true,
+    axis: 'x',
+    dragThreshold: 0.15,
 })
 
-// STYLE
-const $style = useCssModule()
-const rootClasses = computed(() => {
-    return [$style.root]
-})
+// Index of the snap position: the parent writes it to move the carousel, the carousel writes it when the user scrolls
+const index = defineModel<number>('index', { default: 0 })
 
-// SWIPER
-let isLoadingSwiper: boolean = false
-let swiper: Swiper | null = null
-let resizeObserver: ResizeObserver | null = null
-
-const slots = defineSlots<{
-    default: (slotProps: { slideClass: string[] }) => void
+defineSlots<{
+    default(props: { itemClass: string | undefined }): unknown
+    // Read-only state for the controls, rendered before the list (APG: controls come first)
+    controls(props: { snapCount: number, progress: number, canPrev: boolean, canNext: boolean }): unknown
 }>()
 
-async function createSwiper() {
-    if (!slots?.default || swiper || isLoadingSwiper || !root.value) return
+const list = ref<HTMLUListElement | null>(null)
 
-    isLoadingSwiper = true
+const enableDragRef = toRef(props, 'enableDrag')
+const axisRef = toRef(props, 'axis')
 
-    const SwiperBundle = await import('swiper')
-    const modules: SwiperModule[] = []
-    const options = props.swiperOptions
+// Drag with a mouse pointer, touch devices use the native scroll
+const { isDragging } = useCarouselDrag({ element: list, enableDrag: enableDragRef, axis: axisRef })
 
-    isLoadingSwiper = false
+// Scroll state and controls (touch and mouse devices)
+const {
+    canPrev,
+    canNext,
+    currentIndex,
+    progress,
+    snapCount,
+    isSnapping,
+    onScroll,
+    scrollToIndex,
+} = useCarouselScroll({
+    element: list,
+    isDragging,
+    axis: axisRef,
+    dragThreshold: () => props.dragThreshold,
+})
 
-    // TODO: load modules on demand
-    // if (props.swiperOptions?.freeMode) {
-    //     const { FreeMode } = await import('swiper/modules')
-    //     modules.push(FreeMode)
-    // }
-    // if (props.effect === 'creative') modules.push(SwiperBundle.EffectCreative)
+// "Rubber band" effect when dragging past the first or last slide (mouse devices only)
+useCarouselOverscroll({ element: list, isDragging, axis: axisRef })
 
-    resizeObserver = new ResizeObserver(onResizeObserverChange)
+// MODEL
+// The scroll position is the source of truth: the model follows it,
+// and only a value it does not hold yet scrolls the list
 
-    swiper = new SwiperBundle.Swiper(root.value, {
-        modules,
-        // grabCursor: true,
-        preventInteractionOnTransition: false,
-        threshold: 6,
-        slidesPerView: 'auto',
-        wrapperClass: $style['swiper-wrapper'],
-        loopPreventsSliding: false,
-        touchEventsTarget: 'container', // fire touchStart event also on slide margin
-        watchOverflow: true,
-        initialSlide: slideIndex.value,
-        ...props.swiperOptions,
-        on: {
-            ...props.swiperOptions?.on,
-            snapIndexChange: (swiper: Swiper): void => {
-                slideIndex.value = options?.loop ? swiper.realIndex : swiper.snapIndex
-                // emit('update:modelValue', options?.loop ? swiper.realIndex : swiper.snapIndex)
+// Index asked while the list can't be measured (hidden, or its slides not rendered yet):
+// applied without animation as soon as it can, the model keeps it until then
+let pendingIndex: number | null = index.value > 0 ? index.value : null
 
-                // with slidesPerView: 'auto' slideNext is disabled when last slide is fully enter in window
-                if (swiper.isEnd) emit('onSlideEnd')
-            },
-            init: (swiper: Swiper): void => {
-                if (swiper) options?.on?.init?.(swiper)
-                resizeObserver?.observe(swiper.wrapperEl)
-                checkSwiperActivation(swiper)
-                updateSlidesFocusCapability(swiper)
-            },
-            update: (swiper: Swiper): void => {
-                checkSwiperActivation(swiper)
-            },
-            progress: (_swiper: Swiper, progress: number) => {
-                emit('progress', progress)
-            },
-            slideChangeTransitionEnd: (swiper: Swiper) => {
-                updateSlidesFocusCapability(swiper)
-
-                const currentSlideEl = swiper.slides[swiper.realIndex]
-                if (currentSlideEl) focusFirstElement(currentSlideEl)
-            },
-            snapGridLengthChange: (swiper: Swiper) => {
-                snapLength.value = swiper.snapGrid.length
-            },
-        },
-    })
+function isMeasurable() {
+    const element = list.value
+    if (!element?.children.length) return false
+    return (props.axis === 'x' ? element.clientWidth : element.clientHeight) > 0
 }
 
-function disposeSwiper() {
-    resizeObserver?.disconnect()
-    resizeObserver = null
+function applyPendingIndex() {
+    if (pendingIndex === null || !isMeasurable()) return
 
-    swiper?.destroy(true, false)
+    const target = Math.max(0, Math.min(pendingIndex, snapCount.value - 1))
+    pendingIndex = null
+    scrollToIndex(target, 'instant')
+    // The list may already be on the target: the model doesn't get it back from the scroll
+    index.value = target
 }
 
-function checkSwiperActivation(swiper: Swiper) {
-    const slideWrapperEl = getHtmlElement(swiperWrapper)
-    const isGrid = !!slideWrapperEl && getComputedStyle(slideWrapperEl).display === 'grid'
-    const hasColumnFlexDirection = !!slideWrapperEl && getComputedStyle(slideWrapperEl).flexDirection === 'column'
+watch(currentIndex, (value) => {
+    if (pendingIndex === null) index.value = value
+})
 
-    if ((swiper.allowSlideNext || swiper.allowSlidePrev) && !isGrid && !hasColumnFlexDirection) {
-        swiper.enable()
-        carouselEnabled.value = true
-        swiper.setGrabCursor()
+watch(index, (value) => {
+    if (value === currentIndex.value && pendingIndex === null) return
+
+    if (!isMeasurable()) {
+        pendingIndex = value
+        return
     }
-    else {
-        swiper.slideTo(0)
-        swiper.disable()
-        carouselEnabled.value = false
-        swiper.unsetGrabCursor()
-    }
-}
 
-function updateSlidesFocusCapability(swiper: Swiper) {
-    const { watchSlidesProgress } = props.swiperOptions || {}
+    pendingIndex = null
+    const target = Math.max(0, Math.min(value, snapCount.value - 1))
+    // Out of the reachable positions: give the model the closest one back
+    if (target !== value) index.value = target
+    else scrollToIndex(target)
+})
 
-    swiper.slides.forEach((slide, index) => {
-        const rect = slide.getBoundingClientRect()
-        const isHidden
-            = rect.right < rect.width * 0.25
-                || rect.left >= window.innerWidth - rect.width * 0.25
-                || (watchSlidesProgress ? !slide.classList.contains('swiper-slide-visible') : false)
+// After the scroll composable's own observers, so the layout is already measured
+onMounted(applyPendingIndex)
+watch(snapCount, applyPendingIndex, { flush: 'post' })
+useResizeObserver(list, applyPendingIndex)
 
-        slide.toggleAttribute('inert', index !== swiper.activeIndex && isHidden)
-    })
-}
+const { t } = useI18n()
 
-function onResizeObserverChange() {
-    if (!swiper) return
+// Count reachable positions, not slides: the trailing slides share the last one, so the
+// announced index would never reach a slide count
+const liveText = computed(() => snapCount.value > 1
+    ? t('carousel.progress', { index: currentIndex.value + 1, length: snapCount.value })
+    : '')
 
-    swiper.update()
-    updateSlidesFocusCapability(swiper)
-}
-
-watch(
-    () => props.index,
-    () => {
-        if (typeof props.index === 'undefined' || !swiper) return
-
-        if (props.swiperOptions?.loop) swiper.slideToLoop(props.index)
-        else swiper.slideTo(props.index)
-    },
-)
-
-onBeforeUnmount(disposeSwiper)
+defineExpose({ list, scrollToIndex })
 </script>
 
 <template>
-    <component
-        :is="tag || 'div'"
-        ref="root"
-        :class="rootClasses"
+    <div
+        :role="ariaLabel ? 'group' : undefined"
+        :aria-roledescription="ariaLabel ? $t('carousel.roledescription') : undefined"
+        :aria-label="ariaLabel"
     >
         <div
-            aria-live="polite"
-            aria-atomic="false"
+            v-if="ariaLabel"
             class="visually-hidden"
+            aria-live="polite"
+            aria-atomic="true"
         >
-            {{ $t('carousel.progress', { index: slideIndex + 1, length: snapLength }) }}
+            {{ liveText }}
         </div>
-
-        <component
-            :is="swiperWrapperTag || 'ul'"
-            ref="swiperWrapper"
-            :class="[$style['swiper-wrapper'], swiperWrapperClass]"
+        <slot
+            name="controls"
+            :snap-count="snapCount"
+            :progress="progress"
+            :can-prev="canPrev"
+            :can-next="canNext"
+        />
+        <!-- Focusable once it overflows, so the arrow keys scroll it natively: Safari never makes
+             a scroll container focusable, other browsers only when it holds no focusable element -->
+        <ul
+            ref="list"
+            :tabindex="enableScroll && (canPrev || canNext) ? 0 : undefined"
+            :class="[
+                $style.list,
+                (isDragging || isSnapping) && $style['list--dragging'],
+                !enableDrag && $style['list--drag-disabled'],
+                axis === 'y' && $style['list--axis-y'],
+                !enableScroll && $style['list--scroll-disabled'],
+                listClassName,
+            ]"
+            @scroll.passive="onScroll"
+            @dragstart.prevent
         >
-            <slot :slide-class="[$style.slide, 'swiper-slide']" />
-        </component>
-    </component>
+            <slot :item-class="$style.item" />
+        </ul>
+    </div>
 </template>
 
 <style lang="scss" module>
-.root {
-    display: flex;
-    width: var(--v-carousel-width, 100%);
-}
-
-.swiper-wrapper {
-    display: flex;
-    min-width: var(--v-carousel-swiper-wrapper-min-width, 100%);
-    max-width: var(--v-carousel-swiper-wrapper-max-width, 100%);
-    height: var(--v-carousel-swiper-wrapper-height);
-    flex-shrink: 0;
-    align-items: var(--v-carousel-swiper-wrapper-align-item);
-    justify-content: var(--v-carousel-swiper-wrapper-justify-content);
-    padding: var(--v-carousel-swiper-wrapper-padding, 0);
-    margin: var(--v-carousel-swiper-wrapper-margin, 0);
-    gap: var(--v-carousel-swiper-wrapper-gap);
+.list {
+    display: var(--v-carousel-list-display, flex);
+    height: var(--v-carousel-list-height, auto);
+    padding: var(--v-carousel-list-padding, 0);
+    margin: 0;
+    gap: var(--v-carousel-gap, var(--gutter));
     list-style: none;
-    touch-action: pan-y;
+    overflow-x: auto;
+    scroll-padding: var(--v-carousel-list-scroll-padding, 0);
+    scroll-snap-type: var(--v-carousel-scroll-snap-type, x mandatory);
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    // Inside the list: a parent often clips the overflow around a carousel
+    &:focus-visible {
+        outline-offset: var(--v-carousel-list-outline-offset, -2px);
+    }
+
+    &--dragging {
+        scroll-snap-type: none !important;
+
+        * {
+            cursor: grabbing;
+        }
+    }
+
+    // Only the swipe along the carousel axis is blocked: the page still scrolls from the carousel
+    &--drag-disabled {
+        cursor: default;
+        touch-action: pan-y;
+    }
+
+    &--axis-y {
+        overflow: hidden auto;
+        flex-direction: column;
+        scroll-snap-type: var(--v-carousel-scroll-snap-type, y mandatory);
+
+        &.list--drag-disabled {
+            touch-action: pan-x;
+        }
+    }
+
+    // No user scroll (wheel, touch, keyboard), the controls and the mouse drag still scroll the list
+    &--scroll-disabled {
+        overflow: hidden;
+    }
 }
 
-.slide {
-    width: var(--v-carousel-slide-width, 100%);
-    height: var(--v-carousel-slide-height);
-    flex-shrink: 0;
-    margin-right: var(--v-carousel-slide-margin-right);
+.item {
+    width: var(--v-carousel-item-width, 100%);
+    min-width: var(--v-carousel-item-min-width);
+    height: var(--v-carousel-item-height, auto);
+    flex: 0 0 auto;
+    scroll-snap-align: start;
 
-    &:last-child {
-        margin-right: 0;
+    & > * {
+        user-select: var(--v-carousel-item-user-select, none);
     }
 }
 </style>

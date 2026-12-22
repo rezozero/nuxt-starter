@@ -1,117 +1,78 @@
 <script setup lang="ts">
-import { useCarouselControls } from '~/composables/use-carousel-controls'
 import type { ThemeProps } from '~~/types/theme'
 
 type VCarouselControlsProps = ThemeProps & {
-    snapLength: number
+    // Number of snap positions, from the `controls` slot of `VCarousel`
+    snapCount: number
     displayNumbers?: boolean
 }
 
 const props = defineProps<VCarouselControlsProps>()
+
 const index = defineModel<number>({ default: 0 })
 
-const { numbersOutput, prevButtonAttrs, isCarouselDraggable, nextButtonAttrs } = useCarouselControls({
-    displayNumbers: props.displayNumbers,
-    snapLength: () => props.snapLength || 1,
-    index,
-})
+// Nothing to scroll (also before the carousel is measured): the controls are useless
+const isHidden = computed(() => props.snapCount <= 1)
 
-const ariaHidden = ref(false)
-onMounted(() => ariaHidden.value = !isCarouselDraggable.value)
-watch(isCarouselDraggable, value => ariaHidden.value = !value)
+const progress = computed(() => props.snapCount ? (index.value + 1) / props.snapCount : 0)
+
+function formatNumber(value: number) {
+    return String(value).padStart(2, '0')
+}
+
+const numbersOutput = computed(() => {
+    if (!props.displayNumbers || isHidden.value) return
+    return `${formatNumber(index.value + 1)} / ${formatNumber(props.snapCount)}`
+})
 </script>
 
 <template>
     <div
-        :class="[$style.root, isCarouselDraggable && $style['root--carousel-draggable']]"
-        :aria-hidden="ariaHidden || undefined"
+        :class="$style.root"
+        :aria-hidden="isHidden || undefined"
     >
         <div
             v-if="numbersOutput"
             class="text-body-xs"
             :class="$style.numbers"
         >
-            <span>{{ numbersOutput }}</span>
+            {{ numbersOutput }}
         </div>
         <VButton
-            v-bind="prevButtonAttrs"
-            :class="$style['button-prev']"
+            icon-name="arrow-left"
+            :disabled="index <= 0"
+            :theme="theme ?? undefined"
+            :aria-label="$t('carousel.previous_slide_aria')"
+            @click="index = Math.max(index - 1, 0)"
         />
         <VCarouselProgress
-            :index="index"
-            :snap-length="snapLength"
+            :progress="progress"
+            :theme="theme"
         />
         <VButton
-            v-bind="nextButtonAttrs"
-            :class="$style['button-next']"
+            icon-name="arrow-right"
+            :disabled="index >= snapCount - 1"
+            :theme="theme ?? undefined"
+            :aria-label="$t('carousel.next_slide_aria')"
+            @click="index = Math.min(index + 1, snapCount - 1)"
         />
     </div>
 </template>
 
 <style lang="scss" module>
-@use 'assets/scss/mixins/include-media' as *;
-
 .root {
     display: var(--v-carousel-controls-display, flex);
     align-items: center;
     justify-content: var(--v-carousel-controls-justify-content, center);
     gap: px-to-rem(8);
-    opacity: 0;
-    transition: opacity 0.3s;
 
     &[aria-hidden="true"] {
         display: var(--v-carousel-controls-hidden-display, none);
-    }
-
-    &--carousel-draggable {
-        opacity: var(--v-carousel-controls-opacity, 1);
-    }
-
-    &[aria-hidden="true"] {
         pointer-events: none;
     }
 }
 
-.scroll {
-    position: relative;
-    overflow: hidden;
-    width: px-to-rem(64);
-    height: px-to-rem(3);
-    flex-shrink: 0;
-
-    @include media('>=md') {
-        margin-right: px-to-rem(40);
-    }
-
-    &::before {
-        position: absolute;
-        background-color: color-mix(in srgb, currentcolor, transparent 70%);
-        content: '';
-        inset: 0;
-        opacity: 0.2;
-    }
-}
-
-.thumb {
-    position: relative;
-    width: clamp(#{px-to-rem(22)}, var(--v-carousel-controls-thumb-width), 100%);
-    height: 100%;
-    background-color: currentcolor;
-    content: '';
-    transform-origin: left;
-    transition: 0.2s linear, 0.5s;
-    transition-property: translate, width;
-}
-
 .numbers {
     display: var(--v-carousel-controls-numbers-display, block);
-}
-
-.button {
-    --v-button-display: none;
-
-    @include media('>=md') {
-        --v-button-display: block;
-    }
 }
 </style>

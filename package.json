@@ -71,7 +71,6 @@
     "marked": "^18.4.2",
     "nuxt-schema-org": "^7.2.0",
     "ohash": "^2.0.12",
-    "swiper": "^14.5.0",
     "tiny-emitter": "^2.1.0",
     "ufo": "^1.6.4",
     "vue-multiselect": "^3.5.0"

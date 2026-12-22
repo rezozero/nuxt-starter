@@ -1,12 +1,10 @@
-<script setup lang="ts">
-const index = ref(0)
-</script>
-
 <template>
     <NuxtStory>
-        <VCarouselProgress
-            v-model:index="index"
-            :snap-length="3"
-        />
+        <NuxtStoryVariant title="start">
+            <VCarouselProgress :progress="1 / 3" />
+        </NuxtStoryVariant>
+        <NuxtStoryVariant title="end">
+            <VCarouselProgress :progress="1" />
+        </NuxtStoryVariant>
     </NuxtStory>
 </template>
